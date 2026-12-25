@@ -1,5 +1,6 @@
 ---
-import { ACHIEVEMENTS, PROFILE, SECURITY_JOURNEY, SOCIALS, TECH_STACK } from '../consts';
+import TechArsenal from '../components/TechArsenal.astro';
+import { ACHIEVEMENTS, PROFILE, SECURITY_JOURNEY, SOCIALS, TRYHACKME } from '../consts';
 import { certifications } from '../data/certifications';
 import { competitions } from '../data/competitions';
 import Layout from '../layouts/Layout.astro';
@@ -52,8 +53,12 @@ const eventCount = competitions.filter((c) => c.type !== 'Team CTF').length;
 					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
 						TryHackMe
 					</p>
-					<p class="mt-1 text-sm font-semibold text-black dark:text-white">Top 3% Global</p>
-					<p class="text-xs text-black/60 dark:text-white/60">119+ Rooms · 24+ Badges</p>
+					<p class="mt-1 text-sm font-semibold text-black dark:text-white">
+						{TRYHACKME.RANK_PERCENT} · {TRYHACKME.RANK_TITLE}
+					</p>
+					<p class="text-xs text-black/60 dark:text-white/60">
+						{TRYHACKME.ROOMS} Rooms · {TRYHACKME.BADGES} Badges
+					</p>
 				</div>
 			</div>
 		</div>
@@ -281,55 +286,15 @@ const eventCount = competitions.filter((c) => c.type !== 'Team CTF').length;
 
 		<!-- Tech Arsenal -->
 		<div class="animate space-y-4">
-			<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
-				Tech Arsenal
-			</h2>
-			<div class="grid gap-4 sm:grid-cols-3">
-				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
-						Languages
-					</p>
-					<div class="mt-3 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.languages.map((item) => (
-								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
-
-				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
-						Security Tools
-					</p>
-					<div class="mt-3 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.security.map((item) => (
-								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
-
-				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
-						Infra &amp; Web
-					</p>
-					<div class="mt-3 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.infrastructure.map((item) => (
-								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
+			<div class="flex items-center justify-between">
+				<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+					Tech &amp; Security Arsenal
+				</h2>
+				<span class="font-mono text-[11px] text-black/50 dark:text-white/50">
+					GitHub · TryHackMe · LinkedIn
+				</span>
 			</div>
+			<TechArsenal instanceId="about-arsenal" showMatrix={true} />
 		</div>
 
 		<!-- Profiles & Links -->

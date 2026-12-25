@@ -1,0 +1,190 @@
+---
+import { TECH_ARSENAL, TRYHACKME } from '../consts';
+
+interface Props {
+	showMatrix?: boolean;
+	instanceId?: string;
+}
+
+const { showMatrix = true, instanceId = 'arsenal' } = Astro.props;
+---
+
+<div class="space-y-4" data-arsenal-root={instanceId}>
+	<!-- Interactive Domain Filter Pills -->
+	<div class="flex flex-wrap items-center gap-1.5">
+		<button
+			type="button"
+			data-arsenal-tab="all"
+			class="arsenal-tab cursor-pointer rounded-md border border-black bg-black px-2.5 py-1 font-mono text-[11px] font-medium text-white transition dark:border-white dark:bg-white dark:text-black"
+		>
+			All ({TECH_ARSENAL.length})
+		</button>
+		{
+			TECH_ARSENAL.map((cat) => (
+				<button
+					type="button"
+					data-arsenal-tab={cat.id}
+					class="arsenal-tab cursor-pointer rounded-md border border-black/15 px-2.5 py-1 font-mono text-[11px] text-black/70 transition hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+				>
+					{cat.index} · {cat.title.split(',')[0].split('&')[0].trim()}
+				</button>
+			))
+		}
+	</div>
+
+	<!-- Structured Bento Arsenal Grid -->
+	<div class="grid gap-3 sm:grid-cols-2">
+		{
+			TECH_ARSENAL.map((cat, idx) => (
+				<div
+					data-arsenal-card={cat.id}
+					class:list={[
+						'arsenal-card group flex flex-col justify-between gap-4 rounded-lg border border-black/15 p-4 transition-colors duration-200 hover:border-black/30 hover:bg-black/[0.02] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.04]',
+						idx === TECH_ARSENAL.length - 1 ? 'sm:col-span-2' : '',
+					]}
+				>
+					<div>
+						<div class="flex items-start justify-between gap-3">
+							<div class="flex items-center gap-2.5">
+								<span class="flex size-8 shrink-0 items-center justify-center rounded-md border border-black/15 bg-black/[0.03] text-black dark:border-white/20 dark:bg-white/[0.06] dark:text-white">
+									{cat.icon === 'shield' && (
+										<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<path d="M12 2 4 5v6c0 5.25 3.4 10 8 11 4.6-1 8-5.75 8-11V5l-8-3Z" />
+											<path d="m9 12 2 2 4-4" />
+										</svg>
+									)}
+									{cat.icon === 'radar' && (
+										<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<circle cx="12" cy="12" r="9" />
+											<circle cx="12" cy="12" r="4" />
+											<path d="M12 12 18.5 5.5" />
+										</svg>
+									)}
+									{cat.icon === 'cpu' && (
+										<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<rect x="6" y="6" width="12" height="12" rx="2" />
+											<path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3" />
+										</svg>
+									)}
+									{cat.icon === 'cloud' && (
+										<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+										</svg>
+									)}
+									{cat.icon === 'code' && (
+										<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+											<polyline points="16 18 22 12 16 6" />
+											<polyline points="8 6 2 12 8 18" />
+										</svg>
+									)}
+								</span>
+								<div>
+									<h3 class="text-sm font-semibold tracking-tight text-black dark:text-white">
+										{cat.title}
+									</h3>
+									<p class="text-xs text-black/55 dark:text-white/55">{cat.subtitle}</p>
+								</div>
+							</div>
+							<span class="font-mono text-[11px] text-black/40 dark:text-white/40">
+								{cat.index}
+							</span>
+						</div>
+
+						<!-- Core Skills (Higher Contrast) + Extended Toolkit -->
+						<div class="mt-4 flex flex-wrap gap-1.5">
+							{cat.core.map((item) => (
+								<span class="rounded-md border border-black/25 bg-black/[0.06] px-2.5 py-1 font-mono text-[11px] font-medium text-black transition-colors hover:bg-black hover:text-white dark:border-white/30 dark:bg-white/[0.12] dark:text-white dark:hover:bg-white dark:hover:text-black">
+									{item}
+								</span>
+							))}
+							{cat.tools.map((item) => (
+								<span class="rounded-md border border-black/12 bg-transparent px-2.5 py-1 font-mono text-[11px] text-black/70 transition-colors hover:border-black/30 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:border-white/35 dark:hover:text-white">
+									{item}
+								</span>
+							))}
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</div>
+
+	<!-- TryHackMe Verified Skills Matrix & Telemetry Strip -->
+	{
+		showMatrix && (
+			<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
+				<div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3 dark:border-white/15">
+					<div class="flex flex-wrap items-center gap-2">
+						<span class="font-mono text-xs font-semibold uppercase tracking-wider text-black dark:text-white">
+							TryHackMe Capability Matrix
+						</span>
+						<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-[10px] uppercase text-black/75 dark:bg-white/15 dark:text-white/80">
+							{TRYHACKME.RANK_TITLE} · {TRYHACKME.RANK_PERCENT}
+						</span>
+					</div>
+					<a
+						href={TRYHACKME.PROFILE_URL}
+						target="_blank"
+						rel="noreferrer"
+						class="font-mono text-[11px] text-black/60 underline decoration-black/25 underline-offset-4 transition hover:text-black dark:text-white/60 dark:decoration-white/25 dark:hover:text-white"
+					>
+						{TRYHACKME.ROOMS} Rooms · {TRYHACKME.STREAK_DAYS}d Streak · {TRYHACKME.BADGES} Badges ↗
+					</a>
+				</div>
+
+				<div class="mt-3.5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+					{TRYHACKME.SKILLS_MATRIX.map((skill) => (
+						<div class="space-y-1">
+							<div class="flex items-center justify-between font-mono text-[11px]">
+								<span class="text-black/80 dark:text-white/80">{skill.name}</span>
+								<span class="tabular-nums text-black/55 dark:text-white/55">{skill.score}/100</span>
+							</div>
+							<div class="h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+								<div
+									class="h-full rounded-full bg-black dark:bg-white"
+									style={`width: ${skill.score}%`}
+								></div>
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		)
+	}
+</div>
+
+<script is:inline define:vars={{ instanceId }}>
+	(() => {
+		const root = document.querySelector(`[data-arsenal-root="${instanceId}"]`);
+		if (!root) return;
+		const tabs = Array.from(root.querySelectorAll('.arsenal-tab'));
+		const cards = Array.from(root.querySelectorAll('.arsenal-card'));
+
+		const activeCls =
+			'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black';
+		const inactiveCls =
+			'border-black/15 text-black/70 hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white';
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const selected = tab.getAttribute('data-arsenal-tab') || 'all';
+				cards.forEach((card) => {
+					const cardId = card.getAttribute('data-arsenal-card');
+					const show = selected === 'all' || cardId === selected;
+					card.classList.toggle('hidden', !show);
+					if (selected !== 'all' && show) {
+						card.classList.add('sm:col-span-2');
+					} else if (selected === 'all') {
+						const isLast = card === cards[cards.length - 1];
+						card.classList.toggle('sm:col-span-2', isLast);
+					}
+				});
+
+				tabs.forEach((t) => {
+					const isActive = t.getAttribute('data-arsenal-tab') === selected;
+					t.className = `arsenal-tab cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] font-medium transition ${isActive ? activeCls : inactiveCls}`;
+				});
+			});
+		});
+	})();
+</script>

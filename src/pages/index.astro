@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import BlogCard from '../components/BlogCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SpaceHero from '../components/SpaceHero.astro';
-import { ACHIEVEMENTS, PROFILE, SOCIALS, TECH_STACK } from '../consts';
+import TechArsenal from '../components/TechArsenal.astro';
+import { ACHIEVEMENTS, PROFILE, SOCIALS } from '../consts';
 import { certifications } from '../data/certifications';
 import { competitions } from '../data/competitions';
 import { projects } from '../data/projects';
@@ -99,58 +100,18 @@ const featuredCompetitions = competitions.filter((comp) => comp.featured).slice(
 			</div>
 		</section>
 
-		<!-- Tech Stack Section -->
+		<!-- Tech Arsenal Section -->
 		<section class="animate space-y-4">
-			<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
-				Tech &amp; Security Stack
-			</h2>
-
-			<div class="space-y-4 rounded-lg border border-black/15 p-5 dark:border-white/20">
-				<div>
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
-						Languages
-					</p>
-					<div class="mt-2 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.languages.map((item) => (
-								<span class="rounded border border-black/15 bg-black/[0.03] px-2.5 py-1 font-mono text-xs text-black/80 dark:border-white/15 dark:bg-white/[0.06] dark:text-white/85">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
-
-				<div>
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
-						Security &amp; Offensive / Defensive Tooling
-					</p>
-					<div class="mt-2 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.security.map((item) => (
-								<span class="rounded border border-black/15 bg-black/[0.03] px-2.5 py-1 font-mono text-xs text-black/80 dark:border-white/15 dark:bg-white/[0.06] dark:text-white/85">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
-
-				<div>
-					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
-						Infrastructure, AI &amp; Web
-					</p>
-					<div class="mt-2 flex flex-wrap gap-1.5">
-						{
-							TECH_STACK.infrastructure.map((item) => (
-								<span class="rounded border border-black/15 bg-black/[0.03] px-2.5 py-1 font-mono text-xs text-black/80 dark:border-white/15 dark:bg-white/[0.06] dark:text-white/85">
-									{item}
-								</span>
-							))
-						}
-					</div>
-				</div>
+			<div class="flex items-center justify-between">
+				<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+					Tech &amp; Security Arsenal
+				</h2>
+				<span class="font-mono text-[11px] text-black/50 dark:text-white/50">
+					Synced: GitHub · TryHackMe · LinkedIn
+				</span>
 			</div>
+
+			<TechArsenal instanceId="home-arsenal" showMatrix={true} />
 		</section>
 
 		<!-- Featured Projects Section -->
