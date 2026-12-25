@@ -1,55 +1,139 @@
 ---
+import { NAV_LINKS, PROFILE, SITE, SOCIALS } from '../consts';
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-white/10 py-10">
-	<div class="grid-shell">
-		<div class="panel flex flex-col gap-8 px-6 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-			<div class="max-w-2xl">
-				<p class="font-mono text-xs uppercase tracking-[0.28em] text-cyan-300">
-					Portfolio + Blog + Writeups
+<footer class="mt-20 border-t border-black/10 bg-white dark:border-white/15 dark:bg-black">
+	<div class="sphere-container py-10">
+		<!-- Row 1: Brand + Back to Top -->
+		<div class="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-8 dark:border-white/15">
+			<a
+				href="/"
+				class="inline-flex items-center gap-2 font-semibold text-black transition hover:opacity-80 dark:text-white"
+			>
+				<svg
+					class="size-5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.8"
+					aria-hidden="true"
+				>
+					<circle cx="12" cy="12" r="9"></circle>
+					<ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-25 12 12)"></ellipse>
+					<circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+				</svg>
+				<span>{SITE.TITLE}</span>
+			</a>
+
+			<button
+				id="back-to-top"
+				type="button"
+				class="group inline-flex cursor-pointer items-center gap-2 rounded-lg border border-black/15 px-3 py-1.5 text-xs font-medium text-black/75 transition-colors hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+			>
+				<svg
+					class="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<path d="m18 15-6-6-6 6"></path>
+				</svg>
+				<span>Back to top</span>
+			</button>
+		</div>
+
+		<!-- Row 2: Bio, Status, Quick Nav -->
+		<div class="grid gap-6 border-b border-black/10 py-8 sm:grid-cols-[1.3fr_0.7fr] dark:border-white/15">
+			<div class="space-y-3">
+				<p class="text-sm font-medium text-black dark:text-white">{PROFILE.NAME}</p>
+				<p class="max-w-md text-xs leading-6 text-black/65 dark:text-white/65">
+					{PROFILE.BIO_SHORT}
 				</p>
-				<h2 class="mt-3 text-2xl font-semibold text-slate-50">
-					Building secure systems and documenting the lessons worth keeping.
-				</h2>
-				<p class="mt-3 max-w-xl text-sm leading-7 text-slate-400">
-					A static Astro site for projects, technical notes, and CTF-style writeups that stay easy
-					to maintain and fast to deploy.
-				</p>
+				<div class="inline-flex items-center gap-2 pt-1 font-mono text-xs text-black/70 dark:text-white/70">
+					<span class="relative flex size-2.5">
+						<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+						<span class="relative inline-flex size-2.5 rounded-full bg-emerald-500"></span>
+					</span>
+					<span>{SITE.STATUS}</span>
+				</div>
 			</div>
 
-			<div class="flex flex-col gap-3 text-sm text-slate-400">
+			<div class="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:justify-end sm:self-start">
+				{
+					NAV_LINKS.map((item) => (
+						<a
+							href={item.href}
+							class="text-black/65 transition-colors hover:text-black dark:text-white/65 dark:hover:text-white"
+						>
+							{item.label}
+						</a>
+					))
+				}
 				<a
-					href="https://github.com/ashuraweismann"
-					target="_blank"
-					rel="noreferrer"
-					class="transition hover:text-cyan-200"
+					href="/search"
+					class="text-black/65 transition-colors hover:text-black dark:text-white/65 dark:hover:text-white"
 				>
-					GitHub
+					Search
 				</a>
-				<a
-					href="https://www.linkedin.com"
-					target="_blank"
-					rel="noreferrer"
-					class="transition hover:text-cyan-200"
-				>
-					LinkedIn
-				</a>
-								<a
-					href="https://tryhackme.com/p/ashuraweismann"
-					target="_blank"
-					rel="noreferrer"
-					class="transition hover:text-cyan-200"
-				>
-					TryHackMe
-				</a>
-				<a href="/rss.xml" class="transition hover:text-cyan-200">RSS Feed</a>
 			</div>
 		</div>
 
-		<div class="mt-4 flex flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-			<p>&copy; {year} Ashura Weismann. All rights reserved.</p>
-			<p>Designed with Astro, Tailwind CSS, and a bias toward clean engineering notes.</p>
+		<!-- Row 3: Copyright + Social Icon Buttons -->
+		<div class="flex flex-col-reverse items-start justify-between gap-4 pt-6 sm:flex-row sm:items-center">
+			<p class="text-xs text-black/55 dark:text-white/55">
+				&copy; {year} {PROFILE.NAME} ({PROFILE.HANDLE}). Built with Astro.
+			</p>
+
+			<div class="flex items-center gap-2">
+				{
+					SOCIALS.map((social) => (
+						<a
+							href={social.href}
+							target={social.href.startsWith('http') ? '_blank' : undefined}
+							rel={social.href.startsWith('http') ? 'noreferrer' : undefined}
+							aria-label={social.name}
+							title={social.name}
+							class="flex size-8 items-center justify-center rounded-full border border-black/15 text-black/70 transition-colors hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/70 dark:hover:bg-white/15 dark:hover:text-white"
+						>
+							{social.icon === 'github' && (
+								<svg class="size-4" viewBox="0 0 24 24" fill="currentColor">
+									<path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.33-1.75-1.33-1.75-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5Z" />
+								</svg>
+							)}
+							{social.icon === 'linkedin' && (
+								<svg class="size-4" viewBox="0 0 24 24" fill="currentColor">
+									<path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+								</svg>
+							)}
+							{social.icon === 'tryhackme' && (
+								<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M12 2 3 7v6c0 5.25 3.84 10.17 9 11 5.16-.83 9-5.75 9-11V7l-9-5Z"></path>
+									<path d="m9 12 2 2 4-4"></path>
+								</svg>
+							)}
+							{social.icon === 'rss' && (
+								<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+									<path d="M4 11a9 9 0 0 1 9 9"></path>
+									<path d="M4 4a16 16 0 0 1 16 16"></path>
+									<circle cx="5" cy="19" r="1" fill="currentColor"></circle>
+								</svg>
+							)}
+						</a>
+					))
+				}
+			</div>
 		</div>
 	</div>
 </footer>
+
+<script is:inline>
+	(() => {
+		const btn = document.getElementById('back-to-top');
+		btn?.addEventListener('click', () => {
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		});
+	})();
+</script>

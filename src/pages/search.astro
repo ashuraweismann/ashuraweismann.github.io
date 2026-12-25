@@ -1,0 +1,272 @@
+---
+import { getCollection } from 'astro:content';
+import { certifications } from '../data/certifications';
+import { competitions } from '../data/competitions';
+import { projects } from '../data/projects';
+import Layout from '../layouts/Layout.astro';
+import { getReadingTime } from '../utils/content';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+interface SearchEntry {
+	type: 'blog' | 'project' | 'cert' | 'ctf';
+	title: string;
+	description: string;
+	href: string;
+	external: boolean;
+	meta: string;
+	tags: string[];
+	searchable: string;
+}
+
+const searchIndex: SearchEntry[] = [
+	...posts.map((post) => ({
+		type: 'blog' as const,
+		title: post.data.title,
+		description: post.data.description,
+		href: `/blog/${post.id}/`,
+		external: false,
+		meta: `${post.data.pubDate.toLocaleDateString('en-us', { year: 'numeric', month: 'short', day: 'numeric' })} · ${getReadingTime(post.body ?? '')}`,
+		tags: post.data.tags,
+		searchable: `${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase(),
+	})),
+	...projects.map((project) => {
+		const targetHref = project.demo || (!project.isPrivate && project.github) || '/projects';
+		const isExternal = targetHref.startsWith('http');
+		return {
+			type: 'project' as const,
+			title: project.name,
+			description: project.description,
+			href: targetHref,
+			external: isExternal,
+			meta: `${project.year || '2026'}${project.isPrivate ? ' · Private' : ''} · ${project.techStack.slice(0, 3).join(', ')}`,
+			tags: [...project.tags, ...project.techStack].slice(0, 5),
+			searchable: `${project.name} ${project.description} ${project.tags.join(' ')} ${project.techStack.join(' ')} ${project.isPrivate ? 'private' : 'public'}`.toLowerCase(),
+		};
+	}),
+	...certifications.map((cert) => ({
+		type: 'cert' as const,
+		title: cert.title,
+		description: cert.summary,
+		href: cert.verifyUrl || '/about#certifications',
+		external: Boolean(cert.verifyUrl),
+		meta: `${cert.issuer} · ${cert.date}${cert.duration ? ` · ${cert.duration}` : ''}`,
+		tags: [cert.issuer, cert.category, cert.credentialId],
+		searchable: `${cert.title} ${cert.issuer} ${cert.category} ${cert.summary} ${cert.credentialId} certificate certification`.toLowerCase(),
+	})),
+	...competitions.map((comp) => ({
+		type: 'ctf' as const,
+		title: comp.name,
+		description: comp.summary,
+		href: '/about#competitions',
+		external: false,
+		meta: `${comp.placement} · ${comp.organizer} · ${comp.date}`,
+		tags: [comp.team, comp.type, ...comp.domains].slice(0, 5),
+		searchable: `${comp.name} ${comp.organizer} ${comp.placement} ${comp.role} ${comp.team} ${comp.summary} ${comp.domains.join(' ')} ctf competition`.toLowerCase(),
+	})),
+];
+---
+
+<Layout
+	title="Search | Ashura Weismann"
+	description="Search across all technical blog posts, security writeups, and engineering projects."
+>
+	<section class="sphere-container space-y-6 pb-12">
+		<div class="animate border-b border-black/10 pb-6 dark:border-white/15">
+			<h1 class="text-3xl font-bold tracking-tight text-black sm:text-4xl dark:text-white">
+				Search
+			</h1>
+			<p class="mt-2 text-sm text-black/65 dark:text-white/65">
+				Instantly search across {posts.length} articles, {projects.length} projects,{' '}
+				{competitions.length} CTF events, and {certifications.length} certifications.
+			</p>
+		</div>
+
+		<!-- Search Input & Type Tabs -->
+		<div class="animate space-y-3">
+			<div class="relative">
+				<svg
+					class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-black/45 dark:text-white/45"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					aria-hidden="true"
+				>
+					<circle cx="11" cy="11" r="7"></circle>
+					<path d="m20 20-3.5-3.5"></path>
+				</svg>
+				<input
+					id="search-input"
+					type="search"
+					autocomplete="off"
+					placeholder="Type eBPF, Kubernetes, SQL injection, MCP, Docker, Cardano..."
+					class="w-full rounded-lg border border-black/20 bg-transparent py-3 pr-4 pl-10 text-sm text-black placeholder-black/45 focus:border-black focus:outline-none dark:border-white/20 dark:text-white dark:placeholder-white/40 dark:focus:border-white"
+				/>
+			</div>
+
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex items-center gap-1.5">
+					<button
+						type="button"
+						data-scope="all"
+						class="search-scope-btn cursor-pointer rounded-md border border-black bg-black px-3 py-1 font-mono text-xs text-white transition dark:border-white dark:bg-white dark:text-black"
+					>
+						All ({searchIndex.length})
+					</button>
+					<button
+						type="button"
+						data-scope="blog"
+						class="search-scope-btn cursor-pointer rounded-md border border-black/15 px-3 py-1 font-mono text-xs text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Blog ({posts.length})
+					</button>
+					<button
+						type="button"
+						data-scope="project"
+						class="search-scope-btn cursor-pointer rounded-md border border-black/15 px-3 py-1 font-mono text-xs text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Projects ({projects.length})
+					</button>
+					<button
+						type="button"
+						data-scope="cert"
+						class="search-scope-btn cursor-pointer rounded-md border border-black/15 px-3 py-1 font-mono text-xs text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Certs ({certifications.length})
+					</button>
+					<button
+						type="button"
+						data-scope="ctf"
+						class="search-scope-btn cursor-pointer rounded-md border border-black/15 px-3 py-1 font-mono text-xs text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						CTFs ({competitions.length})
+					</button>
+				</div>
+
+				<p id="search-count" class="font-mono text-xs text-black/55 dark:text-white/55">
+					{searchIndex.length} items available
+				</p>
+			</div>
+		</div>
+
+		<!-- Results -->
+		<div id="search-results" class="space-y-3"></div>
+	</section>
+
+	<script id="search-data" type="application/json" set:html={JSON.stringify(searchIndex)} />
+
+	<script is:inline>
+		(() => {
+			const dataEl = document.getElementById('search-data');
+			const inputEl = document.getElementById('search-input');
+			const resultsEl = document.getElementById('search-results');
+			const countEl = document.getElementById('search-count');
+			const scopeBtns = Array.from(document.querySelectorAll('.search-scope-btn'));
+
+			if (!dataEl || !inputEl || !resultsEl) return;
+
+			const items = JSON.parse(dataEl.textContent || '[]');
+			let scope = 'all';
+
+			const activeClass =
+				'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black';
+			const inactiveClass =
+				'border-black/15 text-black/75 hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10';
+
+			function escapeHtml(str) {
+				return str
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;')
+					.replace(/'/g, '&#39;');
+			}
+
+			function renderResults() {
+				const query = (inputEl.value || '').trim().toLowerCase();
+				const terms = query ? query.split(/\s+/).filter(Boolean) : [];
+
+				const matches = items.filter((item) => {
+					if (scope !== 'all' && item.type !== scope) return false;
+					if (!terms.length) return true;
+					return terms.every((term) => item.searchable.includes(term));
+				});
+
+				if (countEl) {
+					countEl.textContent = query
+						? `${matches.length} result${matches.length === 1 ? '' : 's'} for "${inputEl.value.trim()}"`
+						: `${matches.length} item${matches.length === 1 ? '' : 's'} shown`;
+				}
+
+				if (!matches.length) {
+					resultsEl.innerHTML = `
+						<div class="rounded-lg border border-black/15 p-8 text-center dark:border-white/20">
+							<p class="text-sm font-medium text-black dark:text-white">No matching posts or projects</p>
+							<p class="mt-1 text-xs text-black/60 dark:text-white/60">Try broader keywords like "Linux", "Kubernetes", "AI", "CTF", or "Docker".</p>
+						</div>
+					`;
+					return;
+				}
+
+				resultsEl.innerHTML = matches
+					.map((item) => {
+						const targetAttr = item.external ? ' target="_blank" rel="noreferrer"' : '';
+						const badge =
+							item.type === 'blog'
+								? 'BLOG'
+								: item.type === 'project'
+									? 'PROJECT'
+									: item.type === 'cert'
+										? 'CERT'
+										: 'CTF';
+						const tagsHtml = item.tags
+							.slice(0, 4)
+							.map(
+								(t) =>
+									`<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-[11px] uppercase text-black/75 dark:bg-white/15 dark:text-white/80">${escapeHtml(t)}</span>`,
+							)
+							.join('');
+
+						return `
+							<a href="${escapeHtml(item.href)}"${targetAttr} class="group relative flex items-center gap-4 rounded-lg border border-black/15 px-4 py-4 pr-11 transition-colors hover:border-black/30 hover:bg-black/[0.03] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.06]">
+								<div class="min-w-0 flex-1">
+									<div class="flex flex-wrap items-center gap-2 font-mono text-xs text-black/55 dark:text-white/55">
+										<span class="rounded border border-black/20 px-1.5 py-0.5 text-[10px] font-semibold text-black dark:border-white/25 dark:text-white">${badge}</span>
+										<span>${escapeHtml(item.meta)}</span>
+									</div>
+									<h2 class="mt-1.5 text-base font-semibold tracking-tight text-black dark:text-white">${escapeHtml(item.title)}</h2>
+									<p class="mt-1 line-clamp-2 text-sm text-black/70 dark:text-white/70">${escapeHtml(item.description)}</p>
+									<div class="mt-2.5 flex flex-wrap gap-1.5">${tagsHtml}</div>
+								</div>
+								<span class="absolute top-1/2 right-4 -translate-y-1/2 font-mono text-sm text-black/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-black dark:text-white/50 dark:group-hover:text-white">${item.external ? '↗' : '→'}</span>
+							</a>
+						`;
+					})
+					.join('');
+			}
+
+			scopeBtns.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					scope = btn.getAttribute('data-scope') || 'all';
+					scopeBtns.forEach((b) => {
+						const isSelected = b.getAttribute('data-scope') === scope;
+						b.className = `search-scope-btn cursor-pointer rounded-md border px-3 py-1 font-mono text-xs transition ${isSelected ? activeClass : inactiveClass}`;
+					});
+					renderResults();
+				});
+			});
+
+			inputEl.addEventListener('input', renderResults);
+
+			const params = new URLSearchParams(window.location.search);
+			const initialQ = params.get('q');
+			if (initialQ) inputEl.value = initialQ;
+
+			renderResults();
+			inputEl.focus();
+		})();
+	</script>
+</Layout>

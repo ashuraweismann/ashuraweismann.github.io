@@ -1,12 +1,8 @@
 ---
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
+import { NAV_LINKS, SITE } from '../consts';
 
-const navItems = [
-	{ href: '/', label: 'Home' },
-	{ href: '/about', label: 'About' },
-	{ href: '/blog', label: 'Blog' },
-	{ href: '/projects', label: 'Projects' },
-];
+const rawPath = Astro.url.pathname;
+const pathname = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
 
 const isActive = (href: string) =>
 	href === '/'
@@ -14,67 +10,185 @@ const isActive = (href: string) =>
 		: pathname === href || pathname.startsWith(`${href}/`);
 ---
 
-<header class="sticky top-0 z-50 border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
-	<div class="grid-shell">
-		<nav class="flex items-center justify-between gap-4 py-4">
-			<a href="/" class="group inline-flex items-center gap-3">
-				<div
-					class="flex h-11 w-11 items-center justify-center rounded-2xl border border-cyan-400/30 bg-cyan-400/10 font-mono text-sm font-bold text-cyan-300 transition group-hover:border-cyan-300 group-hover:bg-cyan-400/20"
-				>
-					AW
-				</div>
-				<div>
-					<p class="text-sm font-semibold tracking-wide text-slate-50">Kavidu Udayanthe (Ashura Weismann)</p>
-					<p class="font-mono text-xs uppercase tracking-[0.28em] text-slate-400">
-						Engineering Student / Cybersecurity Enthusiast  / CTF Player / Writer / Developer 
-					</p>
-				</div>
-			</a>
-
-			<div class="hidden items-center gap-2 rounded-full border border-white/10 bg-slate-900/70 p-1 md:flex">
-				{
-					navItems.map((item) => (
-						<a
-							href={item.href}
-							class:list={[
-								'rounded-full px-4 py-2 text-sm font-medium transition',
-								isActive(item.href)
-									? 'bg-cyan-400/15 text-cyan-200'
-									: 'text-slate-300 hover:bg-white/5 hover:text-slate-50',
-							]}
-						>
-							{item.label}
-						</a>
-					))
-				}
-			</div>
-
-			<a
-				href="https://github.com/ashuraweismann"
-				target="_blank"
-				rel="noreferrer"
-				class="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-400/40 hover:text-cyan-200 sm:inline-flex"
+<header
+	id="site-header"
+	class="fixed top-0 z-50 h-16 w-full border-b border-transparent transition-all duration-300"
+>
+	<div class="sphere-container flex h-full items-center justify-between gap-4">
+		<!-- Brand -->
+		<a
+			href="/"
+			class="group inline-flex items-center gap-2 font-semibold text-black transition hover:opacity-80 dark:text-white"
+		>
+			<svg
+				class="size-5 shrink-0 transition-transform duration-500 group-hover:rotate-45"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				aria-hidden="true"
 			>
-				GitHub
-			</a>
-		</nav>
+				<circle cx="12" cy="12" r="9"></circle>
+				<ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-25 12 12)"></ellipse>
+				<circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+			</svg>
+			<span class="text-sm tracking-tight sm:text-base">{SITE.TITLE}</span>
+		</a>
 
-		<div class="flex gap-2 pb-4 md:hidden">
+		<!-- Desktop Navigation -->
+		<nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
 			{
-				navItems.map((item) => (
+				NAV_LINKS.map((item) => (
 					<a
 						href={item.href}
 						class:list={[
-							'flex-1 rounded-2xl px-3 py-2 text-center text-xs font-medium transition',
+							'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200',
 							isActive(item.href)
-								? 'bg-cyan-400/15 text-cyan-200'
-								: 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-slate-50',
+								? 'bg-black text-white dark:bg-white dark:text-black'
+								: 'text-black/70 hover:bg-black/5 hover:text-black dark:text-white/70 dark:hover:bg-white/15 dark:hover:text-white',
 						]}
 					>
 						{item.label}
 					</a>
 				))
 			}
+		</nav>
+
+		<!-- Action Buttons -->
+		<div class="flex items-center gap-1.5">
+			<a
+				href="/search"
+				aria-label="Search posts and projects"
+				title="Search (Ctrl+K)"
+				class:list={[
+					'flex size-9 items-center justify-center rounded-full border transition-colors duration-200',
+					isActive('/search')
+						? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black'
+						: 'border-black/15 text-black/75 hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/75 dark:hover:bg-white/15 dark:hover:text-white',
+				]}
+			>
+				<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<circle cx="11" cy="11" r="7"></circle>
+					<path d="m20 20-3.5-3.5"></path>
+				</svg>
+			</a>
+
+			<a
+				href="/rss.xml"
+				aria-label="RSS Feed"
+				title="RSS Feed"
+				class="hidden size-9 items-center justify-center rounded-full border border-black/15 text-black/75 transition-colors duration-200 hover:bg-black/5 hover:text-black sm:flex dark:border-white/20 dark:text-white/75 dark:hover:bg-white/15 dark:hover:text-white"
+			>
+				<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M4 11a9 9 0 0 1 9 9"></path>
+					<path d="M4 4a16 16 0 0 1 16 16"></path>
+					<circle cx="5" cy="19" r="1" fill="currentColor"></circle>
+				</svg>
+			</a>
+
+			<button
+				id="theme-toggle-btn"
+				type="button"
+				aria-label="Toggle light and dark theme"
+				title="Toggle theme"
+				class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/15 text-black/75 transition-colors duration-200 hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/75 dark:hover:bg-white/15 dark:hover:text-white"
+			>
+				<!-- Sun icon (shown in dark mode) -->
+				<svg
+					class="hidden size-4 dark:block"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<circle cx="12" cy="12" r="4"></circle>
+					<path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+				</svg>
+				<!-- Moon icon (shown in light mode) -->
+				<svg
+					class="block size-4 dark:hidden"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+				>
+					<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+				</svg>
+			</button>
+
+			<button
+				id="mobile-drawer-btn"
+				type="button"
+				aria-label="Toggle navigation menu"
+				aria-expanded="false"
+				class="flex size-9 cursor-pointer items-center justify-center rounded-full border border-black/15 text-black/75 transition-colors duration-200 hover:bg-black/5 hover:text-black md:hidden dark:border-white/20 dark:text-white/75 dark:hover:bg-white/15 dark:hover:text-white"
+			>
+				<svg id="drawer-icon-open" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M4 7h16M4 12h16M4 17h16"></path>
+				</svg>
+				<svg id="drawer-icon-close" class="hidden size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+					<path d="M18 6 6 18M6 6l12 12"></path>
+				</svg>
+			</button>
 		</div>
 	</div>
+
+	<!-- Mobile Drawer -->
+	<div
+		id="mobile-drawer"
+		class="hidden border-b border-black/10 bg-white/95 px-5 py-4 backdrop-blur-md md:hidden dark:border-white/15 dark:bg-black/95"
+	>
+		<nav aria-label="Mobile" class="flex flex-col gap-1.5">
+			{
+				NAV_LINKS.map((item) => (
+					<a
+						href={item.href}
+						class:list={[
+							'rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
+							isActive(item.href)
+								? 'bg-black text-white dark:bg-white dark:text-black'
+								: 'text-black/75 hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10',
+						]}
+					>
+						{item.label}
+					</a>
+				))
+			}
+			<a
+				href="/search"
+				class:list={[
+					'rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
+					isActive('/search')
+						? 'bg-black text-white dark:bg-white dark:text-black'
+						: 'text-black/75 hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10',
+				]}
+			>
+				Search
+			</a>
+		</nav>
+	</div>
 </header>
+
+<script is:inline>
+	(() => {
+		const themeBtn = document.getElementById('theme-toggle-btn');
+		themeBtn?.addEventListener('click', () => {
+			const isDark = document.documentElement.classList.toggle('dark');
+			try {
+				localStorage.setItem('theme', isDark ? 'dark' : 'light');
+			} catch {}
+		});
+
+		const drawerBtn = document.getElementById('mobile-drawer-btn');
+		const drawer = document.getElementById('mobile-drawer');
+		const iconOpen = document.getElementById('drawer-icon-open');
+		const iconClose = document.getElementById('drawer-icon-close');
+
+		drawerBtn?.addEventListener('click', () => {
+			const isOpen = drawer?.classList.toggle('hidden') === false;
+			drawerBtn.setAttribute('aria-expanded', String(isOpen));
+			iconOpen?.classList.toggle('hidden', isOpen);
+			iconClose?.classList.toggle('hidden', !isOpen);
+		});
+	})();
+</script>

@@ -5,66 +5,130 @@ interface Props {
 	name: string;
 	description: string;
 	techStack: string[];
-	github: string;
+	github?: string;
 	demo?: string;
 	tags: string[];
+	year?: string;
 	featured?: boolean;
+	isPrivate?: boolean;
 }
 
-const { name, description, techStack, github, demo, tags, featured = false } = Astro.props;
+const {
+	name,
+	description,
+	techStack,
+	github,
+	demo,
+	tags,
+	year,
+	isPrivate = false,
+} = Astro.props;
+
+const primaryHref = demo || (!isPrivate ? github : undefined);
 ---
 
 <article
-	class:list={[
-		'panel h-full p-6 transition duration-300 hover:-translate-y-1 hover:border-cyan-400/30',
-		featured ? 'ring-1 ring-cyan-400/20' : '',
-	]}
+	class="group flex h-full flex-col justify-between gap-4 rounded-lg border border-black/15 p-4 transition-colors duration-200 hover:border-black/30 hover:bg-black/[0.025] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.05]"
 >
-	<div class="flex h-full flex-col justify-between gap-6">
-		<div>
-			<div class="flex flex-wrap gap-2">
-				{tags.map((tag) => <Tag label={tag} />)}
+	<div>
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<div class="flex flex-wrap gap-1.5">
+				{tags.slice(0, 3).map((tag) => <Tag label={tag} />)}
 			</div>
-			<h3 class="mt-5 text-2xl font-semibold tracking-tight text-slate-50">{name}</h3>
-			<p class="mt-3 text-sm leading-7 text-slate-300">{description}</p>
-		</div>
-
-		<div class="space-y-4">
-			<div>
-				<p class="font-mono text-xs uppercase tracking-[0.24em] text-slate-500">Stack</p>
-				<div class="mt-2 flex flex-wrap gap-2">
-					{
-						techStack.map((tech) => (
-							<span class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
-								{tech}
-							</span>
-						))
-					}
-				</div>
-			</div>
-
-			<div class="flex flex-wrap gap-3">
-				<a
-					href={github}
-					target="_blank"
-					rel="noreferrer"
-					class="rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
-				>
-					GitHub
-				</a>
+			<div class="flex items-center gap-2">
 				{
-					demo && (
-						<a
-							href={demo}
-							target="_blank"
-							rel="noreferrer"
-							class="rounded-full bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-						>
-							Live Demo
-						</a>
+					isPrivate && (
+						<span class="inline-flex items-center gap-1 rounded border border-black/20 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-black/65 dark:border-white/25 dark:text-white/70">
+							<svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+								<rect x="3" y="11" width="18" height="11" rx="2"></rect>
+								<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+							</svg>
+							<span>Private</span>
+						</span>
 					)
 				}
+				{year && <span class="font-mono text-xs text-black/50 dark:text-white/50">{year}</span>}
 			</div>
+		</div>
+
+		<h3 class="mt-3 text-base font-semibold tracking-tight text-black dark:text-white">
+			{
+				primaryHref ? (
+					<a
+						href={primaryHref}
+						target="_blank"
+						rel="noreferrer"
+						class="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+					>
+						<span>{name}</span>
+						<svg
+							class="size-3.5 shrink-0 opacity-50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							aria-hidden="true"
+						>
+							<path d="M7 17 17 7M7 7h10v10"></path>
+						</svg>
+					</a>
+				) : (
+					<span>{name}</span>
+				)
+			}
+		</h3>
+
+		<p class="mt-1.5 text-sm leading-relaxed text-black/70 dark:text-white/70">
+			{description}
+		</p>
+	</div>
+
+	<div class="space-y-3 pt-1">
+		<div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-black/60 dark:text-white/60">
+			{
+				techStack.slice(0, 5).map((tech) => (
+					<span class="rounded border border-black/10 px-2 py-0.5 dark:border-white/15">
+						{tech}
+					</span>
+				))
+			}
+		</div>
+
+		<div class="flex flex-wrap items-center gap-2 pt-1">
+			{
+				github && !isPrivate ? (
+					<a
+						href={github}
+						target="_blank"
+						rel="noreferrer"
+						class="inline-flex items-center gap-1.5 rounded-md border border-black/15 px-3 py-1 text-xs font-medium text-black/80 transition-colors hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/80 dark:hover:bg-white/10 dark:hover:text-white"
+					>
+						<span>Source</span>
+						<span aria-hidden="true">↗</span>
+					</a>
+				) : (
+					<span class="inline-flex items-center gap-1.5 rounded-md border border-dashed border-black/20 px-3 py-1 font-mono text-xs text-black/55 dark:border-white/20 dark:text-white/55">
+						<svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<rect x="3" y="11" width="18" height="11" rx="2"></rect>
+							<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+						</svg>
+						<span>Private Repo</span>
+					</span>
+				)
+			}
+			{
+				demo && (
+					<a
+						href={demo}
+						target="_blank"
+						rel="noreferrer"
+						class="inline-flex items-center gap-1.5 rounded-md bg-black px-3 py-1 text-xs font-medium text-white transition hover:opacity-85 dark:bg-white dark:text-black"
+					>
+						<span>Live Demo</span>
+						<span aria-hidden="true">↗</span>
+					</a>
+				)
+			}
 		</div>
 	</div>
 </article>

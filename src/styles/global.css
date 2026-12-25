@@ -1,146 +1,267 @@
 @import "tailwindcss";
 
-:root {
-	--bg: #020617;
-	--bg-elevated: rgba(15, 23, 42, 0.72);
-	--bg-panel: rgba(15, 23, 42, 0.92);
-	--border: rgba(148, 163, 184, 0.16);
-	--text: #e2e8f0;
-	--muted: #94a3b8;
-	--muted-strong: #cbd5e1;
-	--accent: #22d3ee;
-	--accent-soft: rgba(34, 211, 238, 0.14);
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-html {
-	scroll-behavior: smooth;
-	background:
-		radial-gradient(circle at top left, rgba(34, 211, 238, 0.12), transparent 30%),
-		radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 22%),
-		linear-gradient(180deg, #020617 0%, #020b16 100%);
+@layer base {
+	html {
+		overflow-y: scroll;
+		scroll-behavior: smooth;
+		color-scheme: light;
+		background-color: #ffffff;
+		font-family: var(--font-sans);
+	}
+
+	html.dark {
+		color-scheme: dark;
+		background-color: #000000;
+	}
+
+	html,
+	body {
+		min-height: 100%;
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		@apply bg-white text-black/75 antialiased transition-colors duration-300 dark:bg-black dark:text-white/75;
+	}
+
+	::selection {
+		@apply bg-black text-white dark:bg-white dark:text-black;
+	}
 }
 
-body {
-	min-height: 100vh;
-	margin: 0;
-	font-family: "Inter", "Segoe UI", sans-serif;
-	color: var(--text);
-	background: transparent;
+/* Container matching Astro Sphere's crisp centered rhythm */
+.sphere-container {
+	@apply mx-auto w-full max-w-screen-md px-5;
 }
 
-* {
-	box-sizing: border-box;
+.sphere-container-wide {
+	@apply mx-auto w-full max-w-screen-lg px-5;
 }
 
-a {
-	text-decoration: none;
+/* Header scroll glass state */
+header.scrolled {
+	@apply border-b border-black/10 bg-white/80 backdrop-blur-md dark:border-white/15 dark:bg-black/80;
 }
 
-img {
-	display: block;
-	max-width: 100%;
-	height: auto;
+/* Smooth entrance reveal (Astro Sphere signature) */
+.animate {
+	opacity: 0;
+	transform: translateY(20px);
+	transition:
+		opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+		transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-main {
-	width: 100%;
+.animate.show {
+	opacity: 1;
+	transform: translateY(0);
 }
 
-.grid-shell {
-	@apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+/* Space Hero animations */
+@keyframes animStar {
+	from {
+		transform: translateY(0px);
+	}
+	to {
+		transform: translateY(-1000px);
+	}
 }
 
-.panel {
-	@apply rounded-3xl border border-white/10 bg-slate-900/70 backdrop-blur;
-	box-shadow: 0 24px 80px rgba(2, 6, 23, 0.32);
+@keyframes twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+		transform: scale(0.85);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1.15);
+	}
 }
 
-.panel-soft {
-	@apply rounded-2xl border border-white/10 bg-slate-900/55 backdrop-blur;
+@keyframes meteor {
+	0% {
+		transform: rotate(215deg) translateX(0);
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	70% {
+		opacity: 1;
+	}
+	100% {
+		transform: rotate(215deg) translateX(-460px);
+		opacity: 0;
+	}
 }
 
-.section-title {
-	@apply font-mono text-xs uppercase tracking-[0.3em] text-cyan-300;
+@keyframes floatSlow {
+	0%,
+	100% {
+		transform: translateY(0px) translateX(0px);
+		opacity: 0.35;
+	}
+	50% {
+		transform: translateY(-14px) translateX(8px);
+		opacity: 0.7;
+	}
 }
 
-.section-heading {
-	@apply text-3xl font-semibold tracking-tight text-slate-50 sm:text-4xl;
+.stars-layer-1 {
+	animation: animStar 65s linear infinite;
 }
 
-.body-copy {
-	@apply text-base leading-7 text-slate-300;
+.stars-layer-2 {
+	animation: animStar 110s linear infinite;
 }
 
+.stars-layer-3 {
+	animation: animStar 160s linear infinite;
+}
+
+.twinkle-star {
+	animation: twinkle var(--twinkle-duration, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+.meteor-streak {
+	opacity: 0;
+	transform: rotate(215deg);
+	animation: meteor var(--meteor-duration, 6s) linear var(--meteor-delay, 0s) infinite;
+}
+
+.light-particle {
+	animation: floatSlow var(--float-duration, 9s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+/* Planetary horizon glow */
+.planet-horizon {
+	position: absolute;
+	left: 50%;
+	bottom: -48vw;
+	width: 140vw;
+	min-width: 960px;
+	height: 54vw;
+	min-height: 400px;
+	transform: translateX(-50%);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.planet-horizon-dark {
+	background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.96) 24%, #000000 50%);
+	border-top: 1px solid rgba(255, 255, 255, 0.32);
+	box-shadow:
+		0 -12px 60px rgba(255, 255, 255, 0.14),
+		0 -2px 24px rgba(255, 255, 255, 0.18),
+		inset 0 2px 24px rgba(255, 255, 255, 0.08);
+}
+
+.planet-horizon-light {
+	background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.04) 0%, #ffffff 35%);
+	border-top: 1px solid rgba(0, 0, 0, 0.12);
+	box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.05);
+}
+
+/* Editorial Markdown / MDX Prose */
 .article-prose {
-	@apply text-base leading-8 text-slate-300;
+	@apply text-[15px] leading-7 text-black/80 sm:text-base sm:leading-8 dark:text-white/80;
 }
 
+.article-prose h1,
 .article-prose h2,
 .article-prose h3,
 .article-prose h4 {
-	@apply mt-10 text-slate-50;
+	@apply scroll-mt-24 font-semibold tracking-tight text-black dark:text-white;
 }
 
 .article-prose h2 {
-	@apply text-2xl font-semibold;
+	@apply mt-12 mb-4 border-b border-black/10 pb-2 text-xl sm:text-2xl dark:border-white/15;
 }
 
 .article-prose h3 {
-	@apply text-xl font-semibold;
+	@apply mt-8 mb-3 text-lg sm:text-xl;
 }
 
-.article-prose p,
+.article-prose h4 {
+	@apply mt-6 mb-2 text-base;
+}
+
+.article-prose p {
+	@apply my-5;
+}
+
 .article-prose ul,
-.article-prose ol,
-.article-prose blockquote,
-.article-prose pre,
-.article-prose table {
-	@apply my-6;
-}
-
-.article-prose a {
-	@apply text-cyan-300 underline decoration-cyan-400/50 underline-offset-4;
-}
-
-.article-prose strong {
-	@apply text-slate-100;
-}
-
-.article-prose code {
-	@apply rounded-md bg-slate-800 px-1.5 py-0.5 text-sm text-cyan-200;
-}
-
-.article-prose pre {
-	@apply overflow-x-auto rounded-2xl border border-white/10 bg-slate-950 p-4 text-sm;
-}
-
-.article-prose pre code {
-	@apply bg-transparent p-0 text-inherit;
-}
-
-.article-prose blockquote {
-	@apply border-l-2 border-cyan-400/60 pl-5 italic text-slate-300;
+.article-prose ol {
+	@apply my-5 space-y-2 pl-6;
 }
 
 .article-prose ul {
-	@apply list-disc pl-6;
+	@apply list-disc;
 }
 
 .article-prose ol {
-	@apply list-decimal pl-6;
+	@apply list-decimal;
+}
+
+.article-prose li::marker {
+	@apply text-black/40 dark:text-white/40;
+}
+
+.article-prose a {
+	@apply font-medium text-black underline decoration-black/30 underline-offset-4 transition hover:decoration-black dark:text-white dark:decoration-white/35 dark:hover:decoration-white;
+}
+
+.article-prose strong {
+	@apply font-semibold text-black dark:text-white;
+}
+
+.article-prose blockquote {
+	@apply my-6 border-l-2 border-black/30 pl-4 italic text-black/70 dark:border-white/30 dark:text-white/70;
+}
+
+.article-prose code {
+	@apply rounded border border-black/10 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[0.86em] text-black dark:border-white/15 dark:bg-white/[0.08] dark:text-white;
+}
+
+.article-prose pre {
+	@apply relative my-6 overflow-x-auto rounded-lg border border-black/15 bg-[#0d1117] p-4 font-mono text-xs leading-6 text-zinc-100 sm:text-[13px] dark:border-white/15 dark:bg-[#0a0a0c];
+}
+
+.article-prose pre code {
+	@apply border-0 bg-transparent p-0 text-inherit;
+}
+
+.article-prose .code-copy-btn {
+	@apply absolute top-2.5 right-2.5 rounded-md border border-white/15 bg-black/70 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-300 opacity-85 backdrop-blur transition hover:border-white/40 hover:text-white;
 }
 
 .article-prose table {
-	@apply w-full border-collapse overflow-hidden rounded-2xl;
+	@apply my-6 block w-full overflow-x-auto border-collapse text-sm;
 }
 
-.article-prose th,
+.article-prose th {
+	@apply border-b border-black/20 bg-black/[0.03] px-3 py-2.5 text-left font-semibold text-black dark:border-white/20 dark:bg-white/[0.05] dark:text-white;
+}
+
 .article-prose td {
-	@apply border border-white/10 px-4 py-3 text-left;
+	@apply border-b border-black/10 px-3 py-2.5 align-top dark:border-white/10;
 }
 
 .article-prose hr {
-	@apply border-white/10;
+	@apply my-10 border-black/10 dark:border-white/15;
+}
+
+.article-prose img {
+	@apply my-6 rounded-lg border border-black/10 dark:border-white/15;
 }
 
 .sr-only {
@@ -153,4 +274,20 @@ main {
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stars-layer-1,
+	.stars-layer-2,
+	.stars-layer-3,
+	.twinkle-star,
+	.meteor-streak,
+	.light-particle {
+		animation: none !important;
+	}
+	.animate {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
 }

@@ -1,0 +1,169 @@
+---
+import { PROFILE } from '../consts';
+
+interface Props {
+	postCount: number;
+	projectCount: number;
+	certCount?: number;
+}
+
+const { postCount, projectCount, certCount = 0 } = Astro.props;
+
+// Deterministic pseudo-random star coordinates (keeps SSR lightweight & zero-JS)
+function generateStarShadows(count: number, seed: number, color: string) {
+	let s = seed;
+	const next = () => {
+		s = (s * 16807) % 2147483647;
+		return (s - 1) / 2147483646;
+	};
+	const shadows: string[] = [];
+	for (let i = 0; i < count; i++) {
+		const x = Math.floor(next() * 2000);
+		const y = Math.floor(next() * 2000);
+		shadows.push(`${x}px ${y}px ${color}`);
+	}
+	return shadows.join(', ');
+}
+
+const starsSmall = generateStarShadows(140, 17, 'rgba(255,255,255,0.65)');
+const starsMedium = generateStarShadows(65, 43, 'rgba(255,255,255,0.85)');
+const starsLarge = generateStarShadows(28, 91, 'rgba(255,255,255,0.95)');
+
+const twinkles = [
+	{ top: '16%', left: '14%', size: 12, duration: '4.2s', delay: '0.2s' },
+	{ top: '24%', left: '82%', size: 14, duration: '5.1s', delay: '1.1s' },
+	{ top: '38%', left: '22%', size: 10, duration: '3.8s', delay: '2.0s' },
+	{ top: '18%', left: '64%', size: 11, duration: '4.8s', delay: '0.7s' },
+	{ top: '52%', left: '88%', size: 13, duration: '5.5s', delay: '1.8s' },
+	{ top: '62%', left: '12%', size: 11, duration: '4.5s', delay: '2.6s' },
+];
+
+const meteors = [
+	{ top: '14%', left: '72%', duration: '7s', delay: '1s' },
+	{ top: '26%', left: '88%', duration: '9.5s', delay: '4.2s' },
+	{ top: '8%', left: '46%', duration: '11s', delay: '7.5s' },
+];
+
+const lightParticles = [
+	{ top: '20%', left: '18%', size: 6, duration: '8s', delay: '0s' },
+	{ top: '32%', left: '78%', size: 8, duration: '10s', delay: '1.5s' },
+	{ top: '54%', left: '12%', size: 5, duration: '9s', delay: '2.5s' },
+	{ top: '60%', left: '84%', size: 7, duration: '11s', delay: '0.8s' },
+	{ top: '24%', left: '54%', size: 5, duration: '7.5s', delay: '3.2s' },
+];
+---
+
+<section
+	class="relative flex min-h-[620px] h-[90vh] max-h-[860px] w-full items-center justify-center overflow-hidden bg-white dark:bg-black"
+>
+	<!-- Dark Mode Cosmic Canvas -->
+	<div class="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block" aria-hidden="true">
+		<div
+			class="stars-layer-1 absolute top-0 left-0 h-[1px] w-[1px] rounded-full bg-transparent"
+			style={`box-shadow: ${starsSmall};`}
+		></div>
+		<div
+			class="stars-layer-2 absolute top-0 left-0 h-[1.5px] w-[1.5px] rounded-full bg-transparent"
+			style={`box-shadow: ${starsMedium};`}
+		></div>
+		<div
+			class="stars-layer-3 absolute top-0 left-0 h-[2px] w-[2px] rounded-full bg-transparent"
+			style={`box-shadow: ${starsLarge};`}
+		></div>
+
+		{
+			twinkles.map((t) => (
+				<svg
+					class="twinkle-star absolute text-white/80"
+					style={`top:${t.top};left:${t.left};width:${t.size}px;height:${t.size}px;--twinkle-duration:${t.duration};--twinkle-delay:${t.delay};`}
+					viewBox="0 0 24 24"
+					fill="currentColor"
+				>
+					<path d="M12 0 14.5 9.5 24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5Z" />
+				</svg>
+			))
+		}
+
+		{
+			meteors.map((m) => (
+				<span
+					class="meteor-streak absolute h-[1px] w-24 rounded-full bg-gradient-to-r from-white/80 via-white/30 to-transparent"
+					style={`top:${m.top};left:${m.left};--meteor-duration:${m.duration};--meteor-delay:${m.delay};`}
+				></span>
+			))
+		}
+
+		<!-- Planetary Horizon Curve (Dark) -->
+		<div class="planet-horizon planet-horizon-dark"></div>
+	</div>
+
+	<!-- Light Mode Atmospheric Canvas -->
+	<div class="pointer-events-none absolute inset-0 block overflow-hidden dark:hidden" aria-hidden="true">
+		<div
+			class="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(0,0,0,0.04),transparent_55%)]"
+		></div>
+		{
+			lightParticles.map((p) => (
+				<span
+					class="light-particle absolute rounded-full bg-black/15"
+					style={`top:${p.top};left:${p.left};width:${p.size}px;height:${p.size}px;--float-duration:${p.duration};--float-delay:${p.delay};`}
+				></span>
+			))
+		}
+		<!-- Planetary Horizon Curve (Light) -->
+		<div class="planet-horizon planet-horizon-light"></div>
+	</div>
+
+	<!-- Centered Hero Typography -->
+	<div class="sphere-container relative z-10 flex flex-col items-center text-center">
+		<p class="animate text-sm font-medium tracking-wide text-black/65 sm:text-base dark:text-white/65">
+			Hello, I am
+		</p>
+
+		<h1
+			class="animate mt-3 text-4xl font-bold tracking-tight text-black sm:text-5xl md:text-6xl dark:text-white"
+		>
+			{PROFILE.NAME}
+		</h1>
+
+		<p class="animate mt-4 max-w-2xl text-sm leading-relaxed text-black/70 sm:text-base dark:text-white/70">
+			{PROFILE.TAGLINE}
+		</p>
+
+		<div class="animate mt-7 flex flex-wrap items-center justify-center gap-3">
+			<a
+				href="/blog"
+				class="rounded-md bg-black px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-85 sm:text-sm dark:bg-white dark:text-black"
+			>
+				Read my blog
+			</a>
+			<a
+				href="/projects"
+				class="rounded-md border border-black/25 bg-white/60 px-5 py-2.5 text-xs font-semibold text-black backdrop-blur-sm transition hover:bg-black/5 sm:text-sm dark:border-white/25 dark:bg-black/40 dark:text-white dark:hover:bg-white/10"
+			>
+				View my work
+			</a>
+		</div>
+
+		<!-- Subtle Monochrome Telemetry Strip -->
+		<div
+			class="animate mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs text-black/55 dark:text-white/55"
+		>
+			<span>University of Ruhuna</span>
+			<span aria-hidden="true">·</span>
+			<span>TryHackMe Top 3%</span>
+			<span aria-hidden="true">·</span>
+			<span>{postCount} Articles</span>
+			<span aria-hidden="true">·</span>
+			<span>{projectCount} Projects</span>
+			{
+				certCount > 0 && (
+					<>
+						<span aria-hidden="true">·</span>
+						<span>{certCount} Certifications</span>
+					</>
+				)
+			}
+		</div>
+	</div>
+</section>

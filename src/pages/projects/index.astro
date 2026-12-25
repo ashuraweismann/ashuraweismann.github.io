@@ -1,31 +1,155 @@
 ---
-import Layout from '../../layouts/Layout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { projects } from '../../data/projects';
+import Layout from '../../layouts/Layout.astro';
+
+const tagCounts = new Map<string, number>();
+for (const project of projects) {
+	for (const tag of project.tags) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
 <Layout
 	title="Projects | Ashura Weismann"
-	description="Developer projects spanning CTF tooling, web security, DevOps, and internal engineering utilities."
+	description="Portfolio of cybersecurity, AI tooling, MCP plugins, blockchain verification, networking, and DevOps projects by Kavidu Udayanthe."
 >
-	<section class="grid-shell pt-12 pb-16 sm:pt-16">
-		<div class="panel px-6 py-10 sm:px-10">
-			<p class="section-title">Portfolio</p>
-			<h1 class="mt-4 text-4xl font-semibold tracking-tight text-slate-50 sm:text-5xl">
-				Projects across security, tooling, and delivery
-			</h1>
-			<p class="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-				A curated set of portfolio work with enough context to show what was built, how it was
-				approached, and which parts map to CTF, web, DevOps, or internal tools.
-			</p>
+	<section class="sphere-container-wide pb-12">
+		<!-- Header -->
+		<div class="animate border-b border-black/10 pb-6 dark:border-white/15">
+			<div class="flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<h1 class="text-3xl font-bold tracking-tight text-black sm:text-4xl dark:text-white">
+						Projects
+					</h1>
+					<p class="mt-2 max-w-2xl text-sm leading-relaxed text-black/65 dark:text-white/65">
+						Hands-on security platforms, AI agent tooling, networking labs, and full-stack builds
+						synced with my GitHub repositories.
+					</p>
+				</div>
+				<a
+					href="https://github.com/ashuraweismann"
+					target="_blank"
+					rel="noreferrer"
+					class="inline-flex items-center gap-1.5 rounded-lg border border-black/15 px-3 py-1.5 font-mono text-xs text-black/75 transition hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+				>
+					<span>GitHub Profile</span>
+					<span aria-hidden="true">↗</span>
+				</a>
+			</div>
 		</div>
 
-		<div class="mt-8 grid gap-6 md:grid-cols-2">
-			{
-				projects.map((project) => (
-					<ProjectCard {...project} featured={project.featured} />
-				))
-			}
+		<!-- Filter Sidebar + Project Grid -->
+		<div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+			<aside class="animate space-y-3 lg:sticky lg:top-24 lg:self-start">
+				<div class="flex items-center justify-between">
+					<p class="font-mono text-xs uppercase tracking-widest text-black/55 dark:text-white/55">
+						Filter by Focus
+					</p>
+					<button
+						id="proj-clear-filter"
+						type="button"
+						class="hidden cursor-pointer font-mono text-xs text-black/60 underline underline-offset-4 hover:text-black dark:text-white/60 dark:hover:text-white"
+					>
+						Reset
+					</button>
+				</div>
+
+				<div class="flex flex-wrap gap-1.5 lg:flex-col">
+					<button
+						type="button"
+						data-proj-tag="ALL"
+						class="proj-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border border-black bg-black px-2.5 py-1.5 text-left font-mono text-xs text-white transition dark:border-white dark:bg-white dark:text-black"
+					>
+						<span>All Projects</span>
+						<span class="opacity-70">{projects.length}</span>
+					</button>
+
+					{
+						sortedTags.map(([tag, count]) => (
+							<button
+								type="button"
+								data-proj-tag={tag}
+								class="proj-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border border-black/15 px-2.5 py-1.5 text-left font-mono text-xs text-black/75 transition hover:bg-black/5 hover:text-black dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+							>
+								<span class="truncate">{tag}</span>
+								<span class="opacity-55">{count}</span>
+							</button>
+						))
+					}
+				</div>
+			</aside>
+
+			<div class="space-y-4">
+				<p id="proj-result-count" class="font-mono text-xs uppercase tracking-wider text-black/55 dark:text-white/55">
+					Showing {projects.length} of {projects.length} projects
+				</p>
+
+				<div id="proj-grid" class="grid gap-4 md:grid-cols-2">
+					{
+						projects.map((project) => (
+							<div class="proj-item animate" data-tags={JSON.stringify(project.tags)}>
+								<ProjectCard {...project} />
+							</div>
+						))
+					}
+				</div>
+			</div>
 		</div>
 	</section>
+
+	<script is:inline>
+		(() => {
+			const buttons = Array.from(document.querySelectorAll('.proj-tag-btn'));
+			const items = Array.from(document.querySelectorAll('.proj-item'));
+			const countEl = document.getElementById('proj-result-count');
+			const clearBtn = document.getElementById('proj-clear-filter');
+			const total = items.length;
+			let activeTag = 'ALL';
+
+			const activeClass =
+				'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black';
+			const inactiveClass =
+				'border-black/15 text-black/75 hover:bg-black/5 hover:text-black dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white';
+
+			function applyFilter(tag) {
+				activeTag = tag;
+				let visible = 0;
+
+				items.forEach((item) => {
+					const tags = JSON.parse(item.getAttribute('data-tags') || '[]');
+					const matches = activeTag === 'ALL' || tags.includes(activeTag);
+					item.classList.toggle('hidden', !matches);
+					if (matches) {
+						item.classList.add('show');
+						visible++;
+					}
+				});
+
+				buttons.forEach((btn) => {
+					const isSelected = btn.getAttribute('data-proj-tag') === activeTag;
+					btn.className = `proj-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left font-mono text-xs transition ${isSelected ? activeClass : inactiveClass}`;
+				});
+
+				if (countEl) {
+					countEl.textContent =
+						activeTag === 'ALL'
+							? `Showing ${visible} of ${total} projects`
+							: `Showing ${visible} project${visible === 1 ? '' : 's'} in "${activeTag}"`;
+				}
+				clearBtn?.classList.toggle('hidden', activeTag === 'ALL');
+			}
+
+			buttons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const tag = btn.getAttribute('data-proj-tag') || 'ALL';
+					applyFilter(tag === activeTag && tag !== 'ALL' ? 'ALL' : tag);
+				});
+			});
+
+			clearBtn?.addEventListener('click', () => applyFilter('ALL'));
+		})();
+	</script>
 </Layout>

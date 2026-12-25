@@ -1,94 +1,406 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
+import { ACHIEVEMENTS, PROFILE, SECURITY_JOURNEY, SOCIALS, TECH_STACK } from '../consts';
+import { certifications } from '../data/certifications';
+import { competitions } from '../data/competitions';
 import Layout from '../layouts/Layout.astro';
 
-const skills = ['Astro', 'TypeScript', 'Tailwind CSS', 'Docker', 'GitHub Actions', 'Linux'];
-const interests = ['CTF', 'Web Security', 'DevOps', 'Tooling', 'Writeups', 'Automation'];
+const tryHackMeCount = certifications.filter((c) => c.issuer === 'TryHackMe').length;
+const ciscoCount = certifications.filter((c) => c.issuer === 'Cisco Networking Academy').length;
+const teamCtfCount = competitions.filter((c) => c.type === 'Team CTF').length;
+const eventCount = competitions.filter((c) => c.type !== 'Team CTF').length;
 ---
 
 <Layout
 	title="About | Ashura Weismann"
-	description="About Ashura Weismann, with a focus on web security, DevOps, developer tooling, and technical writing."
-	image={AboutHeroImage}
+	description={PROFILE.BIO_SHORT}
 >
-	<section class="grid-shell pt-12 pb-16 sm:pt-16">
-		<div class="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-			<div class="panel px-6 py-10 sm:px-10">
-				<p class="section-title">About me</p>
-				<h1 class="mt-4 text-4xl font-semibold tracking-tight text-slate-50 sm:text-5xl">
-					I build practical systems, explore security concepts, and turn experiments into usable tools.
-				</h1>
-				<p class="mt-6 text-lg leading-8 text-slate-300">
-					This site acts as both my portfolio and technical lab. It showcases hands-on projects,
-					CTF-style problem solving, and real implementations where I focus on learning by building
-					and testing ideas in real environments.
-				</p>
-				<p class="mt-4 text-base leading-7 text-slate-400">
-					My work focuses on cybersecurity, automation, backend systems, DevOps,  as well as AI, AR/VR, and game development. I’m interested
-					in efficient architectures, immersive experiences, real-world problem solving, and documenting processes in a way
-					that’s clear, practical, and reusable.
-				</p>
-			</div>
+	<section class="sphere-container space-y-14 pb-12">
+		<!-- Intro -->
+		<div class="animate space-y-4 border-b border-black/10 pb-8 dark:border-white/15">
+			<p class="font-mono text-xs uppercase tracking-widest text-black/55 dark:text-white/55">
+				About
+			</p>
+			<h1 class="text-3xl font-bold tracking-tight text-black sm:text-4xl dark:text-white">
+				{PROFILE.NAME}
+				<span class="block text-lg font-normal text-black/55 sm:text-xl dark:text-white/55">
+					@{PROFILE.HANDLE}
+				</span>
+			</h1>
+			<p class="text-sm leading-7 text-black/75 sm:text-base dark:text-white/75">
+				{PROFILE.BIO_SHORT}
+			</p>
+			<p class="text-sm leading-7 text-black/70 sm:text-[15px] dark:text-white/70">
+				{PROFILE.BIO_EXTENDED}
+			</p>
 
-			<div class="panel overflow-hidden">
-				<img src={AboutHeroImage.src} alt="About illustration" class="h-full w-full object-cover" />
+			<div class="grid gap-3 pt-3 sm:grid-cols-3">
+				<div class="rounded-lg border border-black/15 p-3.5 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
+						Education
+					</p>
+					<p class="mt-1 text-sm font-semibold text-black dark:text-white">{PROFILE.UNIVERSITY}</p>
+					<p class="text-xs text-black/60 dark:text-white/60">B.Sc. Computer Eng (2024–2028)</p>
+				</div>
+				<div class="rounded-lg border border-black/15 p-3.5 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
+						CTF Team
+					</p>
+					<p class="mt-1 text-sm font-semibold text-black dark:text-white">{PROFILE.CTF_TEAM}</p>
+					<p class="text-xs text-black/60 dark:text-white/60">Team Leader · National Finalist</p>
+				</div>
+				<div class="rounded-lg border border-black/15 p-3.5 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/50 dark:text-white/50">
+						TryHackMe
+					</p>
+					<p class="mt-1 text-sm font-semibold text-black dark:text-white">Top 3% Global</p>
+					<p class="text-xs text-black/60 dark:text-white/60">119+ Rooms · 24+ Badges</p>
+				</div>
 			</div>
 		</div>
 
-		<div class="mt-8 grid gap-8 lg:grid-cols-3">
-			<div class="panel p-6">
-				<p class="section-title">Skills</p>
-				<div class="mt-5 flex flex-wrap gap-2">
-					{
-						skills.map((skill) => (
-							<span class="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-200">
-								{skill}
-							</span>
-						))
-					}
+		<!-- CTF Competitions & Events -->
+		<div id="competitions" class="animate scroll-mt-24 space-y-4">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+					CTF Competitions &amp; Events ({competitions.length})
+				</h2>
+				<div class="flex flex-wrap gap-1.5">
+					<button
+						type="button"
+						data-comp-type="ALL"
+						class="comp-filter-btn cursor-pointer rounded-md border border-black bg-black px-2.5 py-1 font-mono text-[11px] text-white transition dark:border-white dark:bg-white dark:text-black"
+					>
+						All ({competitions.length})
+					</button>
+					<button
+						type="button"
+						data-comp-type="Team CTF"
+						class="comp-filter-btn cursor-pointer rounded-md border border-black/15 px-2.5 py-1 font-mono text-[11px] text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Team CTFs ({teamCtfCount})
+					</button>
+					<button
+						type="button"
+						data-comp-type="Other"
+						class="comp-filter-btn cursor-pointer rounded-md border border-black/15 px-2.5 py-1 font-mono text-[11px] text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Authoring &amp; Events ({eventCount})
+					</button>
 				</div>
 			</div>
 
-			<div class="panel p-6">
-				<p class="section-title">Interests</p>
-				<div class="mt-5 flex flex-wrap gap-2">
-					{
-						interests.map((interest) => (
-							<span class="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-sm text-cyan-200">
-								{interest}
-							</span>
-						))
-					}
+			<div class="space-y-3">
+				{
+					competitions.map((comp) => (
+						<article
+							data-comp-card={comp.type}
+							class="comp-card rounded-lg border border-black/15 p-4 transition-colors hover:border-black/30 hover:bg-black/[0.025] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.05]"
+						>
+							<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+								<div class="min-w-0">
+									<div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-black/55 dark:text-white/55">
+										<span>{comp.organizer}</span>
+										<span aria-hidden="true">·</span>
+										<span>{comp.date}</span>
+										<span aria-hidden="true">·</span>
+										<span>Team: {comp.team}</span>
+									</div>
+									<h3 class="mt-1.5 text-sm font-semibold text-black sm:text-base dark:text-white">
+										{comp.name}
+									</h3>
+								</div>
+								<span class="shrink-0 self-start rounded border border-black/20 bg-black/[0.04] px-2.5 py-1 font-mono text-[11px] font-medium text-black dark:border-white/25 dark:bg-white/10 dark:text-white">
+									{comp.placement}
+								</span>
+							</div>
+
+							<p class="mt-2 text-xs leading-relaxed text-black/70 sm:text-sm dark:text-white/70">
+								{comp.summary}
+							</p>
+
+							<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+								<div class="flex flex-wrap gap-1.5">
+									{comp.domains.map((domain) => (
+										<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-[10px] uppercase text-black/70 dark:bg-white/10 dark:text-white/75">
+											{domain}
+										</span>
+									))}
+								</div>
+								<span class="font-mono text-[11px] text-black/50 dark:text-white/50">
+									{comp.role}
+								</span>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</div>
+
+		<!-- Certifications -->
+		<div id="certifications" class="animate scroll-mt-24 space-y-4">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+					Certifications ({certifications.length})
+				</h2>
+				<div class="flex flex-wrap gap-1.5">
+					<button
+						type="button"
+						data-cert-issuer="ALL"
+						class="cert-filter-btn cursor-pointer rounded-md border border-black bg-black px-2.5 py-1 font-mono text-[11px] text-white transition dark:border-white dark:bg-white dark:text-black"
+					>
+						All ({certifications.length})
+					</button>
+					<button
+						type="button"
+						data-cert-issuer="TryHackMe"
+						class="cert-filter-btn cursor-pointer rounded-md border border-black/15 px-2.5 py-1 font-mono text-[11px] text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						TryHackMe ({tryHackMeCount})
+					</button>
+					<button
+						type="button"
+						data-cert-issuer="Cisco Networking Academy"
+						class="cert-filter-btn cursor-pointer rounded-md border border-black/15 px-2.5 py-1 font-mono text-[11px] text-black/75 transition hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10"
+					>
+						Cisco ({ciscoCount})
+					</button>
 				</div>
 			</div>
 
-			<div class="panel p-6">
-				<p class="section-title">Links</p>
-				<div class="mt-5 space-y-3 text-sm text-slate-300">
-					<a
-						href="https://github.com/ashuraweismann"
-						target="_blank"
-						rel="noreferrer"
-						class="block rounded-2xl border border-white/10 px-4 py-3 transition hover:border-cyan-400/40 hover:text-cyan-200"
-					>
-						GitHub
-					</a>
-					<a
-						href="https://www.linkedin.com/in/kavidu-udayanthe-6227a4320"
-						target="_blank"
-						rel="noreferrer"
-						class="block rounded-2xl border border-white/10 px-4 py-3 transition hover:border-cyan-400/40 hover:text-cyan-200"
-					>
-						LinkedIn
-					</a>
-					<a
-						href="/blog"
-						class="block rounded-2xl border border-white/10 px-4 py-3 transition hover:border-cyan-400/40 hover:text-cyan-200"
-					>
-						Read the blog
-					</a>
+			<div class="grid gap-3 sm:grid-cols-2">
+				{
+					certifications.map((cert) => (
+						<article
+							data-cert-card={cert.issuer}
+							class="cert-card flex flex-col justify-between gap-3 rounded-lg border border-black/15 p-4 transition-colors hover:border-black/30 hover:bg-black/[0.025] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.05]"
+						>
+							<div>
+								<div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-black/55 dark:text-white/55">
+									<span class="rounded bg-black/5 px-2 py-0.5 uppercase text-black/75 dark:bg-white/15 dark:text-white/80">
+										{cert.issuer}
+									</span>
+									<span>
+										{cert.date}
+										{cert.duration ? ` · ${cert.duration}` : ''}
+									</span>
+								</div>
+								<h3 class="mt-2.5 text-sm font-semibold text-black dark:text-white">
+									{cert.title}
+								</h3>
+								<p class="mt-1 text-xs leading-relaxed text-black/65 dark:text-white/65">
+									{cert.summary}
+								</p>
+							</div>
+
+							<div class="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 pt-2.5 font-mono text-[11px] dark:border-white/10">
+								<span class="truncate text-black/50 dark:text-white/50" title={`Credential ID: ${cert.credentialId}`}>
+									ID: {cert.credentialId.length > 18 ? `${cert.credentialId.slice(0, 14)}…` : cert.credentialId}
+								</span>
+								{cert.verifyUrl ? (
+									<a
+										href={cert.verifyUrl}
+										target="_blank"
+										rel="noreferrer"
+										class="shrink-0 font-medium text-black underline decoration-black/30 underline-offset-4 transition hover:decoration-black dark:text-white dark:decoration-white/35 dark:hover:decoration-white"
+									>
+										Verify ↗
+									</a>
+								) : (
+									<span class="shrink-0 text-black/45 dark:text-white/45">{cert.category}</span>
+								)}
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</div>
+
+		<!-- Achievements & Certifications -->
+		<div class="animate space-y-4">
+			<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+				Highlights &amp; Achievements
+			</h2>
+			<div class="space-y-3">
+				{
+					ACHIEVEMENTS.map((item) => (
+						<div class="flex flex-col justify-between gap-2 rounded-lg border border-black/15 p-4 sm:flex-row sm:items-start dark:border-white/20">
+							<div>
+								<h3 class="text-sm font-semibold text-black dark:text-white">{item.title}</h3>
+								<p class="mt-1 text-xs leading-6 text-black/65 dark:text-white/65">
+									{item.detail}
+								</p>
+							</div>
+							<span class="self-start rounded bg-black/5 px-2.5 py-1 font-mono text-[11px] uppercase text-black/75 dark:bg-white/15 dark:text-white/80">
+								{item.badge}
+							</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+
+		<!-- Cybersecurity Journey -->
+		<div class="animate space-y-4">
+			<div class="flex items-center justify-between">
+				<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+					Cybersecurity Journey
+				</h2>
+				<span class="font-mono text-xs text-black/55 dark:text-white/55">{PROFILE.MINDSET}</span>
+			</div>
+
+			<div class="rounded-lg border border-black/15 p-5 font-mono text-xs dark:border-white/20">
+				<ul class="grid gap-2.5 sm:grid-cols-2">
+					{
+						SECURITY_JOURNEY.map((step) => (
+							<li class="flex items-center gap-2.5">
+								<span
+									class:list={[
+										'inline-flex size-5 shrink-0 items-center justify-center rounded border text-[11px]',
+										step.status === 'done'
+											? 'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black'
+											: 'border-black/25 text-black/60 dark:border-white/30 dark:text-white/60',
+									]}
+								>
+									{step.status === 'done' ? '✓' : '⟳'}
+								</span>
+								<span
+									class:list={[
+										step.status === 'done'
+											? 'text-black dark:text-white'
+											: 'text-black/65 dark:text-white/65',
+									]}
+								>
+									{step.label}
+								</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+
+		<!-- Tech Arsenal -->
+		<div class="animate space-y-4">
+			<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+				Tech Arsenal
+			</h2>
+			<div class="grid gap-4 sm:grid-cols-3">
+				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+						Languages
+					</p>
+					<div class="mt-3 flex flex-wrap gap-1.5">
+						{
+							TECH_STACK.languages.map((item) => (
+								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
+									{item}
+								</span>
+							))
+						}
+					</div>
 				</div>
+
+				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+						Security Tools
+					</p>
+					<div class="mt-3 flex flex-wrap gap-1.5">
+						{
+							TECH_STACK.security.map((item) => (
+								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
+									{item}
+								</span>
+							))
+						}
+					</div>
+				</div>
+
+				<div class="rounded-lg border border-black/15 p-4 dark:border-white/20">
+					<p class="font-mono text-[11px] uppercase tracking-wider text-black/55 dark:text-white/55">
+						Infra &amp; Web
+					</p>
+					<div class="mt-3 flex flex-wrap gap-1.5">
+						{
+							TECH_STACK.infrastructure.map((item) => (
+								<span class="rounded bg-black/5 px-2 py-0.5 font-mono text-xs text-black/80 dark:bg-white/10 dark:text-white/80">
+									{item}
+								</span>
+							))
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Profiles & Links -->
+		<div class="animate space-y-4">
+			<h2 class="text-sm font-semibold uppercase tracking-widest text-black dark:text-white">
+				Profiles &amp; Links
+			</h2>
+			<div class="grid gap-2.5 sm:grid-cols-2">
+				{
+					SOCIALS.map((social) => (
+						<a
+							href={social.href}
+							target={social.href.startsWith('http') ? '_blank' : undefined}
+							rel={social.href.startsWith('http') ? 'noreferrer' : undefined}
+							class="group flex items-center justify-between rounded-lg border border-black/15 px-4 py-3 text-sm transition-colors hover:border-black/30 hover:bg-black/[0.03] dark:border-white/20 dark:hover:border-white/35 dark:hover:bg-white/[0.06]"
+						>
+							<div>
+								<p class="font-medium text-black dark:text-white">{social.name}</p>
+								<p class="font-mono text-xs text-black/55 dark:text-white/55">{social.label}</p>
+							</div>
+							<span class="text-black/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-black dark:text-white/50 dark:group-hover:text-white">
+								↗
+							</span>
+						</a>
+					))
+				}
 			</div>
 		</div>
 	</section>
+
+	<script is:inline>
+		(() => {
+			const btns = Array.from(document.querySelectorAll('.cert-filter-btn'));
+			const cards = Array.from(document.querySelectorAll('.cert-card'));
+			const activeCls =
+				'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black';
+			const inactiveCls =
+				'border-black/15 text-black/75 hover:bg-black/5 dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10';
+
+			btns.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const issuer = btn.getAttribute('data-cert-issuer') || 'ALL';
+					cards.forEach((card) => {
+						const match = issuer === 'ALL' || card.getAttribute('data-cert-card') === issuer;
+						card.classList.toggle('hidden', !match);
+					});
+					btns.forEach((b) => {
+						const selected = b.getAttribute('data-cert-issuer') === issuer;
+						b.className = `cert-filter-btn cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${selected ? activeCls : inactiveCls}`;
+					});
+				});
+			});
+
+			const compBtns = Array.from(document.querySelectorAll('.comp-filter-btn'));
+			const compCards = Array.from(document.querySelectorAll('.comp-card'));
+			compBtns.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const filter = btn.getAttribute('data-comp-type') || 'ALL';
+					compCards.forEach((card) => {
+						const type = card.getAttribute('data-comp-card') || '';
+						const match =
+							filter === 'ALL' ||
+							(filter === 'Team CTF' ? type === 'Team CTF' : type !== 'Team CTF');
+						card.classList.toggle('hidden', !match);
+					});
+					compBtns.forEach((b) => {
+						const selected = b.getAttribute('data-comp-type') === filter;
+						b.className = `comp-filter-btn cursor-pointer rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${selected ? activeCls : inactiveCls}`;
+					});
+				});
+			});
+		})();
+	</script>
 </Layout>

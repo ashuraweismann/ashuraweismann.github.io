@@ -1,45 +1,181 @@
 ---
+import { getCollection } from 'astro:content';
 import BlogCard from '../../components/BlogCard.astro';
 import Layout from '../../layouts/Layout.astro';
-import { getCollection } from 'astro:content';
 import { getReadingTime } from '../../utils/content';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const normalizeTag = (tag: string) => tag.trim().toLowerCase().replace(/[\s_]+/g, '-');
+
+const tagMap = new Map<string, { label: string; count: number }>();
+for (const post of posts) {
+	const seenInPost = new Set<string>();
+	for (const rawTag of post.data.tags) {
+		const key = normalizeTag(rawTag);
+		if (!key || seenInPost.has(key)) continue;
+		seenInPost.add(key);
+		const existing = tagMap.get(key);
+		if (existing) {
+			existing.count += 1;
+		} else {
+			tagMap.set(key, { label: key, count: 1 });
+		}
+	}
+}
+const sortedTags = Array.from(tagMap.entries()).sort(
+	(a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label),
+);
 ---
 
 <Layout
 	title="Blog | Ashura Weismann"
-	description="Technical posts, CTF notes, DevOps lessons, and web security writeups."
+	description="Technical deep-dives, Linux kernel security, Kubernetes hardening, AI security, DevOps lessons, and CTF writeups."
 >
-	<section class="grid-shell pt-12 pb-16 sm:pt-16">
-		<div class="panel px-6 py-10 sm:px-10">
-			<p class="section-title">Technical blog</p>
-			<h1 class="mt-4 text-4xl font-semibold tracking-tight text-slate-50 sm:text-5xl">
-				Writeups, notes, and engineering breakdowns
-			</h1>
-			<p class="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-				The blog stays fully static, but the reading experience is upgraded with cleaner metadata,
-				tagging, and a layout that works for both security notes and longer engineering posts.
-			</p>
+	<section class="sphere-container-wide pb-12">
+		<!-- Header -->
+		<div class="animate border-b border-black/10 pb-6 dark:border-white/15">
+			<div class="flex flex-wrap items-end justify-between gap-4">
+				<div>
+					<h1 class="text-3xl font-bold tracking-tight text-black sm:text-4xl dark:text-white">
+						Blog
+					</h1>
+					<p class="mt-2 max-w-2xl text-sm leading-relaxed text-black/65 dark:text-white/65">
+						Engineering notes, kernel security labs, web exploitation analyses, and AI security
+						writeups.
+					</p>
+				</div>
+				<a
+					href="/search"
+					class="inline-flex items-center gap-2 rounded-lg border border-black/15 px-3 py-1.5 font-mono text-xs text-black/75 transition hover:bg-black/5 hover:text-black dark:border-white/20 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+				>
+					<span>Search posts</span>
+					<kbd class="rounded bg-black/5 px-1.5 py-0.5 text-[10px] dark:bg-white/15">Ctrl+K</kbd>
+				</a>
+			</div>
 		</div>
 
-		<div class="mt-8 grid gap-6 lg:grid-cols-3">
-			{
-				posts.map((post, index) => (
-					<BlogCard
-						title={post.data.title}
-						description={post.data.description}
-						href={`/blog/${post.id}/`}
-						date={post.data.pubDate}
-						tags={post.data.tags}
-						readingTime={getReadingTime(post.body)}
-						image={post.data.heroImage}
-						featured={index === 0}
-					/>
-				))
-			}
+		<!-- Filter Sidebar + Post Feed -->
+		<div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
+			<aside class="animate space-y-3 lg:sticky lg:top-24 lg:self-start">
+				<div class="flex items-center justify-between">
+					<p class="font-mono text-xs uppercase tracking-widest text-black/55 dark:text-white/55">
+						Filter by Tag
+					</p>
+					<button
+						id="blog-clear-filter"
+						type="button"
+						class="hidden cursor-pointer font-mono text-xs text-black/60 underline underline-offset-4 hover:text-black dark:text-white/60 dark:hover:text-white"
+					>
+						Reset
+					</button>
+				</div>
+
+				<div class="flex flex-wrap gap-1.5 lg:flex-col">
+					<button
+						type="button"
+						data-tag-btn="ALL"
+						class="blog-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border border-black bg-black px-2.5 py-1.5 text-left font-mono text-xs text-white transition dark:border-white dark:bg-white dark:text-black"
+					>
+						<span>All Posts</span>
+						<span class="opacity-70">{posts.length}</span>
+					</button>
+
+					{
+						sortedTags.slice(0, 14).map(([key, info]) => (
+							<button
+								type="button"
+								data-tag-btn={key}
+								class="blog-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border border-black/15 px-2.5 py-1.5 text-left font-mono text-xs text-black/75 transition hover:bg-black/5 hover:text-black dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white"
+							>
+								<span class="truncate">{info.label}</span>
+								<span class="opacity-55">{info.count}</span>
+							</button>
+						))
+					}
+				</div>
+			</aside>
+
+			<div class="space-y-4">
+				<p id="blog-result-count" class="font-mono text-xs uppercase tracking-wider text-black/55 dark:text-white/55">
+					Showing {posts.length} of {posts.length} posts
+				</p>
+
+				<div id="blog-list" class="flex flex-col gap-3">
+					{
+						posts.map((post) => (
+							<div
+								class="blog-item animate"
+								data-tags={JSON.stringify(Array.from(new Set(post.data.tags.map(normalizeTag))))}
+							>
+								<BlogCard
+									title={post.data.title}
+									description={post.data.description}
+									href={`/blog/${post.id}/`}
+									date={post.data.pubDate}
+									tags={post.data.tags}
+									readingTime={getReadingTime(post.body ?? '')}
+								/>
+							</div>
+						))
+					}
+				</div>
+			</div>
 		</div>
 	</section>
+
+	<script is:inline>
+		(() => {
+			const buttons = Array.from(document.querySelectorAll('.blog-tag-btn'));
+			const items = Array.from(document.querySelectorAll('.blog-item'));
+			const countEl = document.getElementById('blog-result-count');
+			const clearBtn = document.getElementById('blog-clear-filter');
+			const total = items.length;
+			let activeTag = 'ALL';
+
+			const activeClass =
+				'border-black bg-black text-white dark:border-white dark:bg-white dark:text-black';
+			const inactiveClass =
+				'border-black/15 text-black/75 hover:bg-black/5 hover:text-black dark:border-white/15 dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white';
+
+			function applyFilter(tag) {
+				activeTag = tag;
+				let visible = 0;
+
+				items.forEach((item) => {
+					const tags = JSON.parse(item.getAttribute('data-tags') || '[]');
+					const matches = activeTag === 'ALL' || tags.includes(activeTag);
+					item.classList.toggle('hidden', !matches);
+					if (matches) {
+						item.classList.add('show');
+						visible++;
+					}
+				});
+
+				buttons.forEach((btn) => {
+					const isSelected = btn.getAttribute('data-tag-btn') === activeTag;
+					btn.className = `blog-tag-btn flex cursor-pointer items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left font-mono text-xs transition ${isSelected ? activeClass : inactiveClass}`;
+				});
+
+				if (countEl) {
+					countEl.textContent =
+						activeTag === 'ALL'
+							? `Showing ${visible} of ${total} posts`
+							: `Showing ${visible} post${visible === 1 ? '' : 's'} tagged "${activeTag}"`;
+				}
+				clearBtn?.classList.toggle('hidden', activeTag === 'ALL');
+			}
+
+			buttons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const tag = btn.getAttribute('data-tag-btn') || 'ALL';
+					applyFilter(tag === activeTag && tag !== 'ALL' ? 'ALL' : tag);
+				});
+			});
+
+			clearBtn?.addEventListener('click', () => applyFilter('ALL'));
+		})();
+	</script>
 </Layout>

@@ -3,44 +3,101 @@ import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 interface Props {
 	title?: string;
 	description?: string;
 	image?: ImageMetadata;
+	fullBleedTop?: boolean;
 }
 
 const {
 	title = SITE_TITLE,
 	description = SITE_DESCRIPTION,
 	image,
+	fullBleedTop = false,
 } = Astro.props;
-
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 	<head>
 		<BaseHead title={title} description={description} image={image} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap"
 			rel="stylesheet"
 		/>
+		<script is:inline>
+			(() => {
+				try {
+					const stored = localStorage.getItem('theme');
+					const isDark = stored ? stored === 'dark' : true;
+					document.documentElement.classList.toggle('dark', isDark);
+				} catch {
+					document.documentElement.classList.add('dark');
+				}
+			})();
+		</script>
 	</head>
-	<body class="relative overflow-x-hidden bg-slate-950 text-slate-100">
-		<div class="pointer-events-none absolute inset-0 overflow-hidden">
-			<div class="absolute left-0 top-0 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
-			<div class="absolute right-0 top-40 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl"></div>
-		</div>
-		<div class="relative z-10 flex min-h-screen flex-col">
-			<Navbar />
-			<main class="flex-1">
-				<slot />
-			</main>
-			<Footer />
-		</div>
+	<body class="flex min-h-screen flex-col">
+		<Navbar />
+		<main class:list={['flex-1', fullBleedTop ? '' : 'pt-24']}>
+			<slot />
+		</main>
+		<Footer />
+
+		<script is:inline>
+			(() => {
+				const header = document.getElementById('site-header');
+				const onScroll = () => {
+					if (!header) return;
+					header.classList.toggle('scrolled', window.scrollY > 12);
+				};
+				onScroll();
+				window.addEventListener('scroll', onScroll, { passive: true });
+
+				// Smooth staggered entrance animations
+				const animatedEls = Array.from(document.querySelectorAll('.animate'));
+				if ('IntersectionObserver' in window) {
+					const observer = new IntersectionObserver(
+						(entries) => {
+							entries.forEach((entry) => {
+								if (entry.isIntersecting) {
+									entry.target.classList.add('show');
+									observer.unobserve(entry.target);
+								}
+							});
+						},
+						{ rootMargin: '0px 0px -30px 0px', threshold: 0.05 },
+					);
+					animatedEls.forEach((el, idx) => {
+						const rect = el.getBoundingClientRect();
+						if (rect.top < window.innerHeight) {
+							setTimeout(() => el.classList.add('show'), Math.min(idx * 75, 360));
+						} else {
+							observer.observe(el);
+						}
+					});
+				} else {
+					animatedEls.forEach((el) => el.classList.add('show'));
+				}
+
+				// Global Cmd/Ctrl+K shortcut to jump to /search
+				window.addEventListener('keydown', (e) => {
+					if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+						e.preventDefault();
+						if (window.location.pathname !== '/search' && window.location.pathname !== '/search/') {
+							window.location.href = '/search';
+						} else {
+							const input = document.getElementById('search-input');
+							if (input) input.focus();
+						}
+					}
+				});
+			})();
+		</script>
 	</body>
 </html>
