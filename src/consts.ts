@@ -120,14 +120,13 @@ export const TECH_ARSENAL: ArsenalCategory[] = [
 	{
 		id: 'defensive',
 		index: '02',
-		title: 'SOC, Detection & Kernel Security',
+		title: 'SOC, Detection & Network Defense',
 		subtitle: 'SIEM analytics, threat hunting, Linux hardening & network defense',
 		icon: 'radar',
-		core: ['Splunk', 'Elastic Stack (ELK)', 'MITRE ATT&CK', 'eBPF', 'Linux Hardening'],
+		core: ['Splunk', 'Elastic Stack (ELK)', 'MITRE ATT&CK', 'Detection Engineering', 'Linux Hardening'],
 		tools: [
-			'Seccomp / Landlock',
-			'Detection Engineering',
 			'Threat Hunting',
+			'Linux Syslog Analysis',
 			'Squid Proxy ACLs',
 			'Cisco Packet Tracer',
 			'GNS3',
@@ -224,6 +223,6 @@ export const SECURITY_JOURNEY = [
 	{ label: 'CTF Challenge Authoring (10+ RedCypher 3.0 Challenges)', status: 'done' as const },
 	{ label: 'AI Security, Prompt Injection & LLM Agent Sandboxing', status: 'active' as const },
 	{ label: 'Cloud Security, Kubernetes Hardening & Zero Trust', status: 'active' as const },
-	{ label: 'Kernel Security — eBPF, Seccomp-BPF & Landlock LSM', status: 'active' as const },
+	{ label: 'Linux Security Hardening & Network Defense Labs', status: 'active' as const },
 	{ label: 'Malware Analysis, Fuzzing (AFL++) & Active Directory', status: 'active' as const },
 ];
