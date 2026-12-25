@@ -44,7 +44,7 @@ const sortedTags = Array.from(tagMap.entries()).sort(
 					</h1>
 					<p class="mt-2 max-w-2xl text-sm leading-relaxed text-black/65 dark:text-white/65">
 						Engineering notes, kernel security labs, web exploitation analyses, and AI security
-						writeups.
+						writeups—assisted by a custom Human-in-the-Loop AI publishing agent.
 					</p>
 				</div>
 				<a
@@ -56,6 +56,109 @@ const sortedTags = Array.from(tagMap.entries()).sort(
 				</a>
 			</div>
 		</div>
+
+		<!-- Autonomous AI Blog Agent + Human-in-the-Loop Architecture Showcase -->
+		<details
+			open
+			class="animate group mt-6 rounded-lg border border-black/15 bg-black/[0.015] p-5 dark:border-white/20 dark:bg-white/[0.025]"
+		>
+			<summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap items-center gap-2.5">
+					<span class="inline-flex items-center gap-1.5 rounded border border-black/20 bg-black px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white dark:border-white/25 dark:bg-white dark:text-black">
+						<span class="size-1.5 rounded-full bg-emerald-400 dark:bg-emerald-600"></span>
+						AI Blog Agent · Human-in-the-Loop
+					</span>
+					<h2 class="text-sm font-semibold tracking-tight text-black sm:text-base dark:text-white">
+						How This Technical Blog Runs Automatically—With Human Approval
+					</h2>
+				</div>
+
+				<div class="flex items-center gap-3 font-mono text-xs text-black/55 dark:text-white/55">
+					<a
+						href="https://github.com/ashuraweismann/ashuraweismann.github.io/tree/main/blog-agent"
+						target="_blank"
+						rel="noreferrer"
+						onclick="event.stopPropagation()"
+						class="underline decoration-black/25 underline-offset-4 transition hover:text-black dark:decoration-white/25 dark:hover:text-white"
+					>
+						View Agent Code ↗
+					</a>
+					<span class="rounded border border-black/15 px-2 py-0.5 text-[11px] dark:border-white/20">
+						Toggle Details
+					</span>
+				</div>
+			</summary>
+
+			<div class="mt-5 space-y-5 border-t border-black/10 pt-5 dark:border-white/15">
+				<p class="max-w-3xl text-xs leading-6 text-black/70 sm:text-sm dark:text-white/70">
+					Alongside hand-written guides, this blog is powered by a custom <strong class="text-black dark:text-white">TypeScript AI Agent</strong>
+					(<span class="font-mono text-xs">blog-agent/</span>) scheduled weekly on GitHub Actions. It autonomously researches gaps in the archive, drafts deep-dive articles with <strong class="text-black dark:text-white">DeepSeek</strong>, critiques and revises its own work, verifies the production Astro build, and stops at an isolated <strong class="text-black dark:text-white">Pull Request</strong> so every article passes human review before going live.
+				</p>
+
+				<!-- 5-Stage Pipeline Steps -->
+				<div class="grid gap-3 md:grid-cols-5">
+					<div class="rounded-lg border border-black/15 bg-white p-3.5 dark:border-white/15 dark:bg-black">
+						<p class="font-mono text-[11px] text-black/45 dark:text-white/45">01 · ANALYZE</p>
+						<h3 class="mt-1.5 text-xs font-semibold text-black dark:text-white">Topic Discovery</h3>
+						<p class="mt-1 text-[11px] leading-5 text-black/65 dark:text-white/65">
+							Scans all existing posts in <code class="font-mono">src/content/blog</code> to avoid duplicates and picks a fresh security or systems topic.
+						</p>
+					</div>
+
+					<div class="rounded-lg border border-black/15 bg-white p-3.5 dark:border-white/15 dark:bg-black">
+						<p class="font-mono text-[11px] text-black/45 dark:text-white/45">02 · SELF-CRITIQUE</p>
+						<h3 class="mt-1.5 text-xs font-semibold text-black dark:text-white">3-Pass Review Loop</h3>
+						<p class="mt-1 text-[11px] leading-5 text-black/65 dark:text-white/65">
+							Writer generates the draft; an AI Reviewer scores Technical Accuracy, Usefulness &amp; Readability and triggers up to 3 revisions.
+						</p>
+					</div>
+
+					<div class="rounded-lg border border-black/15 bg-white p-3.5 dark:border-white/15 dark:bg-black">
+						<p class="font-mono text-[11px] text-black/45 dark:text-white/45">03 · VERIFY</p>
+						<h3 class="mt-1.5 text-xs font-semibold text-black dark:text-white">Build Gate &amp; Rollback</h3>
+						<p class="mt-1 text-[11px] leading-5 text-black/65 dark:text-white/65">
+							Validates Zod schemas &amp; frontmatter, then runs <code class="font-mono">astro build</code>—automatically rolling back if compilation fails.
+						</p>
+					</div>
+
+					<div class="rounded-lg border-2 border-black bg-black/[0.04] p-3.5 dark:border-white dark:bg-white/[0.08]">
+						<p class="font-mono text-[11px] font-semibold text-black dark:text-white">04 · HUMAN GATE</p>
+						<h3 class="mt-1.5 text-xs font-semibold text-black dark:text-white">Human-in-the-Loop PR</h3>
+						<p class="mt-1 text-[11px] leading-5 text-black/75 dark:text-white/80">
+							Never pushes directly to <code class="font-mono">main</code>. Opens a <code class="font-mono">blog-agent/*</code> PR via Octokit for manual technical review &amp; merge.
+						</p>
+					</div>
+
+					<div class="rounded-lg border border-black/15 bg-white p-3.5 dark:border-white/15 dark:bg-black">
+						<p class="font-mono text-[11px] text-black/45 dark:text-white/45">05 · DEPLOY</p>
+						<h3 class="mt-1.5 text-xs font-semibold text-black dark:text-white">Static CI/CD Publish</h3>
+						<p class="mt-1 text-[11px] leading-5 text-black/65 dark:text-white/65">
+							Once human-approved and merged, GitHub Actions builds and deploys the static article, RSS feed, and sitemap live.
+						</p>
+					</div>
+				</div>
+
+				<!-- Key Engineering Highlights -->
+				<div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+					<div class="rounded-md border border-black/10 px-3 py-2 dark:border-white/15">
+						<p class="font-mono text-[10px] uppercase tracking-wider text-black/50 dark:text-white/50">Cadence</p>
+						<p class="mt-0.5 text-xs font-medium text-black dark:text-white">Weekly Cron (Sundays 14:00 UTC)</p>
+					</div>
+					<div class="rounded-md border border-black/10 px-3 py-2 dark:border-white/15">
+						<p class="font-mono text-[10px] uppercase tracking-wider text-black/50 dark:text-white/50">Quality Control</p>
+						<p class="mt-0.5 text-xs font-medium text-black dark:text-white">Zod Validation + 3-Attempt Critic</p>
+					</div>
+					<div class="rounded-md border border-black/10 px-3 py-2 dark:border-white/15">
+						<p class="font-mono text-[10px] uppercase tracking-wider text-black/50 dark:text-white/50">Safety Mechanism</p>
+						<p class="mt-0.5 text-xs font-medium text-black dark:text-white">Auto-Rollback on Failed Build</p>
+					</div>
+					<div class="rounded-md border border-black/10 px-3 py-2 dark:border-white/15">
+						<p class="font-mono text-[10px] uppercase tracking-wider text-black/50 dark:text-white/50">Governance</p>
+						<p class="mt-0.5 text-xs font-medium text-black dark:text-white">100% Human PR Review &amp; Merge</p>
+					</div>
+				</div>
+			</div>
+		</details>
 
 		<!-- Filter Sidebar + Post Feed -->
 		<div class="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">

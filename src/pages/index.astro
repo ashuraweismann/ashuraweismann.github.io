@@ -15,7 +15,7 @@ const allPosts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const recentPosts = allPosts.slice(0, 3);
-const featuredProjects = projects.filter((project) => project.featured).slice(0, 4);
+const featuredProjects = projects.filter((project) => project.featured).slice(0, 6);
 const featuredCerts = certifications.filter((cert) => cert.featured).slice(0, 4);
 const featuredCompetitions = competitions.filter((comp) => comp.featured).slice(0, 6);
 ---

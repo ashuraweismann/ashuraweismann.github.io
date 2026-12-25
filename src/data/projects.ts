@@ -23,6 +23,17 @@ export const projects: Project[] = [
 		isPrivate: true,
 	},
 	{
+		name: 'Autonomous AI Tech Blog & Publishing Agent',
+		description:
+			'Self-publishing engineering blog powered by a TypeScript AI agent (DeepSeek + Zod + Octokit) running weekly via GitHub Actions. Analyzes existing articles to pick non-duplicate topics, drafts technical posts, runs a 3-pass AI technical review & revision loop, validates via a full Astro build with automatic rollback, and opens an isolated Pull Request for Human-in-the-Loop review before live deployment.',
+		techStack: ['TypeScript', 'Astro', 'DeepSeek API', 'Zod', 'Octokit', 'GitHub Actions'],
+		github: 'https://github.com/ashuraweismann/ashuraweismann.github.io',
+		demo: 'https://ashuraweismann.github.io/blog',
+		tags: ['AI', 'Automation', 'DevOps', 'Full-Stack'],
+		year: '2026',
+		featured: true,
+	},
+	{
 		name: 'd4rk universe — Next-Gen CTF Hosting Platform',
 		description:
 			'Scalable CTF hosting platform engineered for university competitions, enterprise security training, and community war games. Designed for Jeopardy, Attack-Defense, and King of the Hill modes with ephemeral Docker sandboxes, real-time WebSocket leaderboards, anti-cheat throttling, and Cloudflare edge protection.',
@@ -91,7 +102,7 @@ export const projects: Project[] = [
 		github: 'https://github.com/ashuraweismann/cyber-threat-intelligence-n8n',
 		tags: ['Cybersecurity', 'AI', 'Automation', 'SOC'],
 		year: '2026',
-		featured: false,
+		featured: true,
 	},
 	{
 		name: 'CyberXInfinity Web Application',
